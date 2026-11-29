@@ -7,8 +7,31 @@
 #   tmdb: { kind: movie, id: 263115 }
 # - match: "disk11/FIFA.World.Cup.2022*"
 #   ignore: true
-- match: "s|disk7/ANIME - PART TWO/Attack On Titan/"
+# Attack on Titan: one supply only, the media server's intact 1080p set (checked 2026-11-30: 89/89 files
+# have a valid Matroska header). The disk7 copy had 36 of 94 files zero-filled (right size, unplayable);
+# the other copies are retired with it so the title has one consistent set.
+# Prefix match on the sample path (the key's "[PART-2]" would be a glob character class).
+- match: "media:disk8/TV SERIES [PART-2]/Anime/Attack on Titan AKA Shingeki no Kyojin/"
   tmdb: { kind: tv, id: 1429 }
+- match: "s|disk7/ANIME - PART TWO/Attack On Titan/"
+  ignore: true
+- match: "s|auto|attack on titan"
+  ignore: true
+- match: "s|data:disk11/disk11/TV SERIES - PART THREE/Attack on Titan/"
+  ignore: true
+- match: "s|ftp:TV_Series/Attack on Titan/"
+  ignore: true
+# Media server Anime/ folders that bundle several different series under one name: matched as one show
+# their episodes would land on the wrong series. Hidden until they are split per series.
+- match: "media:disk8/TV SERIES [PART-2]/Anime/Batman/"
+  ignore: true
+- match: "media:disk8/TV SERIES [PART-2]/Anime/Fullmetal Alchemist/"
+  ignore: true
+- match: "media:disk8/TV SERIES [PART-2]/Anime/MACROSS/"
+  ignore: true
+# Italian dub; the TMDB match (Captain Tsubasa J) is unconfirmed
+- match: "media:disk8/TV SERIES [PART-2]/Anime/Holly e Benji - Captain Tsubasa/"
+  ignore: true
 - match: "m|avengers endgame|2019"
   ignore: true
 - match: "m|avengers endgame encore|2026"

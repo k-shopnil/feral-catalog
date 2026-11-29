@@ -1,11 +1,13 @@
 """Turn stable, unparsed video files into parsed records grouped under works (plan §5.4.4)."""
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
 import time
 
+from .db import get_meta, set_meta
 from .names import norm_key, parse_release, season_from_folder, show_title_from_folder
 from .settings import Root, Source, all_roots
 
@@ -108,8 +110,45 @@ def classify_file(src: Source | list[Source], path: str, name: str) -> dict | No
     }
 
 
+def reparse_moved_show_files(conn, src: Source | list[Source]) -> int:
+    """Re-queue episodes whose show work no longer matches the show roots (e.g. a nested show root was added).
+
+    A file under show root R belongs to work "s|R<show folder>/". When sources.yaml gains a nested show root,
+    files already parsed under the outer root keep their old work key (the whole sub-folder as one show) until
+    re-parsed. Runs only when the set of show roots changes, so it travels with the config to every device.
+    """
+    roots = sorted({r.path for r in _roots(src) if r.kind == "show"})
+    sig = hashlib.sha1("\n".join(roots).encode()).hexdigest()
+    if get_meta(conn, "show_roots_sig") == sig:
+        return 0
+    n = 0
+    for rp in roots:
+        key_prefix = "s|" + rp
+        # under this root but not keyed as one of its show folders; nested roots' files are re-checked by
+        # their own (longer) root, so only re-queue paths whose best root is this one
+        nested = [o for o in roots if o != rp and o.startswith(rp)]
+        cur = conn.execute(
+            "SELECT path, work_key FROM file WHERE parsed=1 AND kind IN ('episode','extra') AND substr(path,1,?)=?",
+            (len(rp), rp),
+        )
+        stale = [
+            r[0] for r in cur
+            if not any(r[0].startswith(o) for o in nested)
+            and not ((r[1] or "").startswith(key_prefix) and len(r[1]) > len(key_prefix))
+        ]
+        for path in stale:
+            conn.execute("UPDATE file SET parsed=0 WHERE path=?", (path,))
+        n += len(stale)
+    set_meta(conn, "show_roots_sig", sig)
+    conn.commit()
+    if n:
+        log.info("re-queued %d episode files after a show-root change", n)
+    return n
+
+
 def process_files(conn, src: Source | list[Source], limit: int | None = None) -> dict:
     now = int(time.time())
+    reparse_moved_show_files(conn, src)
     rows = conn.execute(
         "SELECT path,name FROM file WHERE role='video' AND stable=1 AND parsed=0 AND missing_since IS NULL"
         + (f" LIMIT {int(limit)}" if limit else "")

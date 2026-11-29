@@ -120,3 +120,22 @@ def test_build_aot_missing_episodes_and_non_aot_untouched():
     # Non-AoT show remains untouched
     assert "t999999:s2e26" in cat["episodes"]
     assert len([v for v in cat["versions"].values() if v["title_id"] == "t999999"]) == 1
+
+
+def test_aot_media_supply_mapping():
+    counts = {1: 25, 2: 12, 3: 22, 4: 28}
+    base = aot.AOT_WORK_KEY.removeprefix("s|")
+    part2 = base + "Attack on Titan S03 Part-2 Dual-Audio 1080p WEBRip AAC x265-Tsukiyomi/"
+    part1 = base + "Attack on Titan (2013) Season 3 Part-1 S03 (1080p WEB x265 HEVC 10bit AAC 2.0 YOGI)/"
+    final = base + "Attack on TitanThe Final Chapters/"
+    # Season 3 Part 2 is numbered 1-10 on disk, 13-22 on TMDB; Part 1 stays as is
+    assert aot.resolve_aot_season_episode(part2 + "Attack.on.Titan.S03E01.Part-2.mkv", "Attack.on.Titan.S03E01.Part-2.mkv", 3, 1, counts) == (3, 13)
+    assert aot.resolve_aot_season_episode(part2 + "Attack.on.Titan.S03E10.Part-2.mkv", "Attack.on.Titan.S03E10.Part-2.mkv", 3, 10, counts) == (3, 22)
+    assert aot.resolve_aot_season_episode(part1 + "x - S03E12 (49).mkv", "x - S03E12 (49).mkv", 3, 12, counts) == (3, 12)
+    # The Final Chapters specials (61 and 85 min) are filed as S04E29-31 and S04E30
+    assert aot.resolve_aot_season_episode(final + "[Judas] Attack on Titan - S04E29-31v2.mkv", "[Judas] Attack on Titan - S04E29-31v2.mkv", 4, 29, counts) == (0, 36)
+    assert aot.resolve_aot_season_episode(final + "S04E30 [1080p].mkv", "S04E30 [1080p].mkv", 4, 30, counts) == (0, 37)
+    assert aot.resolve_aot_season_episode(final + "S04E31.mkv", "S04E31.mkv", 4, 31, counts) is None
+    # release hints come from the season folder below the show folder
+    p, langs = aot.inherit_aot_parsed(base + "Attack on Titan (2013) Season 2 S02 (1080p BluRay x265 HEVC 10bit AAC 5.1 ImE)/", {})
+    assert p["resolution"] == 1080 and p["source"] == "BluRay" and langs == ["ja"]

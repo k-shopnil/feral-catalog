@@ -164,6 +164,8 @@ sources:
       - { path: "disk7/TV SERIES [PART-4]/", kind: show }
       - { path: "disk7/backup_disk9/", kind: show }
       - { path: "disk8/TV SERIES [PART-2]/", kind: show }
+      # each show folder inside Anime/ is its own work (Anime/ itself was being matched as one show)
+      - { path: "disk8/TV SERIES [PART-2]/Anime/", kind: show, tags: [anime], lang_hint: [ja, en] }
       - { path: "disk11/4K Movies Collection/", kind: movie, tags: [collection_4k] }
     exclude:
       - "disk7/PDF/"

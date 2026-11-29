@@ -1,6 +1,8 @@
 """Attack on Titan (TMDB 1429) catalog normalization helpers.
 
-Scoped strictly to Attack on Titan so other catalog content remains untouched:
+Scoped strictly to Attack on Titan so other catalog content remains untouched.
+Supply: only the media server's intact 1080p set (AOT_WORK_KEY). The disk7 copy had 36 of 94 files
+zero-filled at the start (valid size, unplayable), so it and the other copies are ignored in overrides.yaml.
 - Maps OVA/OAD files and Season 4 Part 3 finale specials into TMDB Season 0.
 - Rebases continuous absolute episode numbers in Seasons 2-4 to season-relative indices.
 - Inherits 1080p/WEBRip/x265/Dual Audio attributes from season folder names.
@@ -14,7 +16,12 @@ from .names import parse_release, season_from_folder
 
 AOT_TMDB_ID = 1429
 AOT_TID = "t1429"
-AOT_WORK_KEY = "s|disk7/ANIME - PART TWO/Attack On Titan/"
+AOT_WORK_KEY = "s|media:disk8/TV SERIES [PART-2]/Anime/Attack on Titan AKA Shingeki no Kyojin/"
+# show folders whose relative sub-folders carry release hints (current supply first, then the retired disk7 copy)
+AOT_FOLDERS = (
+    AOT_WORK_KEY.removeprefix("s|"),
+    "disk7/ANIME - PART TWO/Attack On Titan/",
+)
 AOT_REGULAR_SEASONS = (1, 2, 3, 4)
 
 _CREDITLESS_SEG = re.compile(r"(?:^|/)(?:NC|Extras)(?:/|$)", re.I)
@@ -25,6 +32,12 @@ _OAD_NUM_RE = re.compile(r"\bOAD\s*-\s*0?([1-5])\b", re.I)
 _OAD_TO_TMDB_S0 = {1: 7, 2: 13, 3: 14, 4: 15, 5: 16}
 _LOST_GIRLS_TO_TMDB_S0 = {1: 17, 2: 18, 3: 19}
 _PART3_TO_TMDB_S0 = {1: 36, 2: 37}
+# "Season 3 Part-2" folders number their 10 episodes 1-10; TMDB has them as S3E13-22
+_S3_PART2_FOLDER = re.compile(r"\bS(?:eason)?\s*0?3\b.*\bPart[\s._-]*2\b", re.I)
+_S3_PART1_COUNT = 12
+# The Final Chapters specials are filed as S04E29(-31) and S04E30 after S4's 28 episodes
+_FINAL_CHAPTERS_TO_TMDB_S0 = {29: 36, 30: 37}
+_S4_REGULAR_COUNT = 28
 
 
 def is_creditless_extra(path: str) -> bool:
@@ -69,6 +82,11 @@ def resolve_aot_season_episode(
         scount = season_counts.get(season, 0)
         if offset > 0 and ep > offset and (scount == 0 or ep > scount):
             ep -= offset
+    if season == 4 and ep > _S4_REGULAR_COUNT:
+        special = _FINAL_CHAPTERS_TO_TMDB_S0.get(ep)
+        return (0, special) if special else None
+    if season == 3 and ep <= 10 and any(_S3_PART2_FOLDER.search(f) for f in path.split("/")[:-1]):
+        return (3, ep + _S3_PART1_COUNT)
     return (season, ep)
 
 
@@ -76,7 +94,8 @@ def inherit_aot_parsed(dir_path: str, parsed: dict) -> tuple[dict, list[str]]:
     """Inherit quality and audio hints from AoT's parent season folders."""
     out = dict(parsed)
     langs = list(out.get("languages") or [])
-    rel = dir_path[len("disk7/ANIME - PART TWO/Attack On Titan"):].strip("/")
+    base = next((f for f in AOT_FOLDERS if dir_path.startswith(f.rstrip("/"))), "")
+    rel = dir_path[len(base.rstrip("/")):].strip("/") if base else ""
     for folder in [p for p in rel.split("/") if p]:
         fp = parse_release(folder)
         for attr in ("resolution", "source", "video_codec", "hdr", "bit_depth"):
