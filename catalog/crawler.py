@@ -187,7 +187,9 @@ class Crawler:
             if depth == 0 and any(child_path.startswith(path + x) for x in root.exclude_children):
                 continue
             if e.is_dir and child_path in root_paths and child_path != path:
-                continue  # handled as its own root
+                # handled as its own root; still present, so the tree it already has in state isn't marked missing
+                present_dirs.add(child_path)
+                continue
             child_url = urljoin(url, e.href)
             if e.is_dir:
                 present_dirs.add(child_path)

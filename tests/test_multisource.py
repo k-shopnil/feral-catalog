@@ -238,3 +238,26 @@ def test_invalid_source_config_is_refused(bad, tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "CONFIG", tmp_path)
     with pytest.raises(SystemExit):
         settings.load_sources()
+
+
+def test_folder_promoted_to_its_own_root_is_not_marked_missing(monkeypatch):
+    """Adding a nested root over a folder the outer root already crawled must not mark that folder's files missing."""
+    monkeypatch.setattr(crawler_mod.time, "sleep", lambda *_: None)
+    m = "2020-01-01 10:00"
+    listings = {
+        "https://media/disk8/TV/": _apache([("Anime/", m, "-"), ("Friends/", m, "-")]),
+        "https://media/disk8/TV/Anime/": _apache([("Naruto/", m, "-")]),
+        "https://media/disk8/TV/Anime/Naruto/": _apache([("Season%201/", m, "-")]),
+        # season folders (below the show folder) are only re-listed when their mtime changes
+        "https://media/disk8/TV/Anime/Naruto/Season%201/": _apache([("Naruto.E01.mkv", m, "300M")]),
+        "https://media/disk8/TV/Friends/": _apache([("Friends.S01E01.mkv", m, "300M")]),
+    }
+    conn = _conn()
+    old = _src("media", "https://media/", "media:", [("disk8/TV/", "show")])
+    _crawl(conn, old, listings, _ts(m) + 86400)
+    assert conn.execute("SELECT COUNT(*) FROM file").fetchone()[0] == 2
+
+    new = _src("media", "https://media/", "media:", [("disk8/TV/", "show"), ("disk8/TV/Anime/", "show")])
+    _crawl(conn, new, listings, _ts(m) + 90000)
+    assert conn.execute("SELECT COUNT(*) FROM file WHERE missing_since IS NOT NULL").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM dir_node WHERE missing_since IS NOT NULL").fetchone()[0] == 0
