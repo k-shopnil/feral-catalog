@@ -24,7 +24,7 @@ LANG_NAMES = {
     "es": "Spanish", "fr": "French", "tr": "Turkish", "id": "Indonesian", "th": "Thai", "ar": "Arabic", "de": "German",
     "it": "Italian", "ru": "Russian", "pt": "Portuguese", "und": "Unknown",
 }
-_SUB_LANG = re.compile(r"[._ -](eng|en|english|ben|bn|bangla|bengali|hin|hi|hindi|ara|ar|spa|es|fre|fr)(?:[._ -](?:sdh|cc|forced))?$", re.I)
+_SUB_LANG = re.compile(r"(?:^|[._ -])(eng|en|english|ben|bn|bangla|bengali|hin|hi|hindi|ara|ar|spa|es|fre|fr)(?:[._ -](?:sdh|cc|forced))?$", re.I)
 _SUB_CODES = {"eng": "en", "english": "en", "ben": "bn", "bangla": "bn", "bengali": "bn", "hin": "hi", "hindi": "hi",
               "ara": "ar", "spa": "es", "fre": "fr"}
 RES_RANK = {2160: 5, 1080: 4, 720: 3, 576: 2, 480: 1}
@@ -45,6 +45,27 @@ def _sub_lang(sub_name: str, video_stem: str, video_parsed: dict) -> str:
     if video_parsed.get("subs_hint"):
         return "en"  # "ESub" releases ship English subtitles
     return "und"
+
+
+def _collect_subs(dir_path: str, stem: str, parsed: dict, subs_by_dir: dict, single_video: bool) -> list[dict]:
+    """Match external subtitles in the video's folder, `Subs/`, or RARBG-style `Subs/<video_stem>/`."""
+    candidates = []
+    for folder in (dir_path, f"{dir_path}Subs/", f"{dir_path}subs/"):
+        for sub in sorted(subs_by_dir.get(folder, ()), key=lambda s: s["name"]):
+            if single_video or sub["name"].startswith(stem):
+                candidates.append(sub)
+    for folder in (f"{dir_path}Subs/{stem}/", f"{dir_path}subs/{stem}/"):
+        for sub in sorted(subs_by_dir.get(folder, ()), key=lambda s: s["name"]):
+            candidates.append(sub)
+    subs = []
+    seen_urls: set[str] = set()
+    for sub in candidates:
+        if sub["url"] in seen_urls:
+            continue
+        seen_urls.add(sub["url"])
+        lang = _sub_lang(sub["name"], stem, parsed)
+        subs.append({"url": sub["url"], "lang": lang, "label": LANG_NAMES.get(lang, lang)})
+    return subs
 
 
 def _label(p: dict, langs: list[str]) -> str:
@@ -213,12 +234,7 @@ def build(conn, tmdb: Tmdb | None) -> dict:
         if health == "broken":
             continue
         stem = re.sub(r"\.[A-Za-z0-9]{2,5}$", "", r["name"])
-        subs = []
-        for sub in subs_by_dir.get(r["dir_path"], []):
-            same_stem = sub["name"].startswith(stem)
-            if same_stem or videos_per_dir[r["dir_path"]] == 1:
-                lang = _sub_lang(sub["name"], stem, p)
-                subs.append({"url": sub["url"], "lang": lang, "label": LANG_NAMES.get(lang, lang)})
+        subs = _collect_subs(r["dir_path"], stem, p, subs_by_dir, videos_per_dir[r["dir_path"]] == 1)
         vid = _vid(r["path"])
         versions[vid] = {
             "id": vid, "title_id": tid, "episode_id": ep_id, "url": r["url"], "container": r["ext"],
