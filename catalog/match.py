@@ -173,14 +173,17 @@ def match_works(conn, tmdb: Tmdb, workers: int = 8, limit: int | None = None) ->
     stats = {"works": 0, "auto": 0, "auto_low": 0, "unmatched": 0, "manual": 0, "ignored": 0, "error": 0}
     overridden: set[str] = set()
     if overrides:
-        for r in conn.execute("SELECT key, sample_path, status, tmdb_id FROM work WHERE status != 'ignored'").fetchall():
+        # ignored works are included so an explicit tmdb override can bring one back; without an override an
+        # ignored work stays ignored
+        for r in conn.execute("SELECT key, sample_path, status, tmdb_id FROM work").fetchall():
             o = apply_override(r, overrides)
             if not o:
                 continue
             overridden.add(r["key"])
             if o.get("ignore"):
-                conn.execute("UPDATE work SET status='ignored', updated_at=? WHERE key=?", (now, r["key"]))
-                stats["ignored"] += 1
+                if r["status"] != "ignored":
+                    conn.execute("UPDATE work SET status='ignored', updated_at=? WHERE key=?", (now, r["key"]))
+                    stats["ignored"] += 1
             elif o.get("tmdb") and (r["status"] != "manual" or r["tmdb_id"] != int(o["tmdb"]["id"])):
                 conn.execute("UPDATE work SET status='manual', tmdb_id=?, score=1.0, margin=1.0, updated_at=? WHERE key=?",
                              (int(o["tmdb"]["id"]), now, r["key"]))

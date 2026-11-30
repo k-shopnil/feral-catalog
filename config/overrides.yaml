@@ -7,16 +7,17 @@
 #   tmdb: { kind: movie, id: 263115 }
 # - match: "disk11/FIFA.World.Cup.2022*"
 #   ignore: true
-# Attack on Titan: one supply only, the media server's intact 1080p set (checked 2026-11-30: 89/89 files
-# have a valid Matroska header). The disk7 copy had 36 of 94 files zero-filled (right size, unplayable);
-# the other copies are retired with it so the title has one consistent set.
+# Attack on Titan: the media server's intact 1080p set (89/89 valid files, Japanese + English audio) plus the
+# data disk10 1080p set as a second copy: the media files are 10-bit HEVC, which some TVs cannot decode, and the
+# disk10 files are 8-bit H.264 (Hindi + English) that every TV plays; the app picks the copy the TV can decode.
+# The disk7 copy had 36 of 94 files zero-filled (right size, unplayable); disk7, disk11 and ftp stay retired.
 # Prefix match on the sample path (the key's "[PART-2]" would be a glob character class).
 - match: "media:disk8/TV SERIES [PART-2]/Anime/Attack on Titan AKA Shingeki no Kyojin/"
   tmdb: { kind: tv, id: 1429 }
 - match: "s|disk7/ANIME - PART TWO/Attack On Titan/"
   ignore: true
 - match: "s|auto|attack on titan"
-  ignore: true
+  tmdb: { kind: tv, id: 1429 }
 - match: "s|data:disk11/disk11/TV SERIES - PART THREE/Attack on Titan/"
   ignore: true
 - match: "s|ftp:TV_Series/Attack on Titan/"
