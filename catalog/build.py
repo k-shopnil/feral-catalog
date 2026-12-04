@@ -29,6 +29,29 @@ _SUB_CODES = {"eng": "en", "english": "en", "ben": "bn", "bangla": "bn", "bengal
               "ara": "ar", "spa": "es", "fre": "fr"}
 RES_RANK = {2160: 5, 1080: 4, 720: 3, 576: 2, 480: 1}
 SRC_RANK = {"BluRay": 5, "WEB-DL": 4, "WEBRip": 3, "HDTV": 2, "HDRip": 2, "DVDRip": 1, "CAM": 0}
+_IMAX_WORD = re.compile(r"\bimax\b", re.I)
+
+
+def _load_imax_config() -> tuple[set[int], set[int]]:
+    cfg = load_yaml("imax.yaml", {}) or {}
+    ids = {int(x) for x in (cfg.get("tmdb_ids") or [])}
+    excluded = {int(x) for x in (cfg.get("exclude_tmdb_ids") or [])}
+    return ids, excluded
+
+
+def _is_imax(tk: str, tmdb_id: int, td: dict, vs: list[dict], imax_ids: set[int], excluded_ids: set[int]) -> bool:
+    """True when a movie qualifies for the catalog 'imax' tag via imax.yaml, Nolan 2008+, keyword, or non-CAM edition."""
+    if tk != "movie" or tmdb_id in excluded_ids:
+        return False
+    if tmdb_id in imax_ids:
+        return True
+    rel = td.get("release_date") or ""
+    year = int(rel[:4]) if len(rel) >= 4 and rel[:4].isdigit() else 0
+    if year >= 2008 and any(d.lower() == "christopher nolan" for d in td.get("directors", [])):
+        return True
+    if any(_IMAX_WORD.search(k) for k in td.get("keywords", [])):
+        return True
+    return any(not v["cam"] and _IMAX_WORD.search(v.get("edition") or "") for v in vs)
 
 
 def _vid(path: str) -> str:
@@ -160,6 +183,7 @@ def build(conn, tmdb: Tmdb | None) -> dict:
     ).fetchall()
     sources = load_sources()
     overrides = load_yaml("overrides.yaml", []) or []
+    imax_ids, imax_excluded = _load_imax_config()
     src_of = {r["path"]: source_of(sources, r["path"]) for r in rows}
     rows = _drop_cross_source_duplicates(rows, src_of)
     subs_by_dir = defaultdict(list)
@@ -283,6 +307,8 @@ def build(conn, tmdb: Tmdb | None) -> dict:
             tags.add("anime")
         if all(v["cam"] for v in vs):
             tags.add("cam_only")
+        if _is_imax(tk, tmdb_id, td, vs, imax_ids, imax_excluded):
+            tags.add("imax")
         v_votes, R = td.get("tmdb_votes") or 0, td.get("tmdb_rating") or 0
         bayes = round((v_votes / (v_votes + M)) * R + (M / (v_votes + M)) * C, 3) if v_votes else None
         audio = list(dict.fromkeys(l for v in vs for l in v["languages"]))

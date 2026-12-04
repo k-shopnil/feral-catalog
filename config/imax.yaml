@@ -1,0 +1,41 @@
+# Curated list of movies shot with IMAX cameras / Filmed for IMAX (expanded aspect ratio or flagship IMAX).
+# catalog/build.py uses this together with the Nolan 2008+ rule and IMAX filename/keyword checks to emit the "imax" tag.
+tmdb_ids:
+  # Christopher Nolan (2008+)
+  - 155     # The Dark Knight
+  - 27205   # Inception
+  - 49026   # The Dark Knight Rises
+  - 157336  # Interstellar
+  - 374720  # Dunkirk
+  - 577922  # Tenet
+  - 872585  # Oppenheimer
+  # Shot with IMAX cameras / Filmed for IMAX
+  - 438631  # Dune
+  - 693134  # Dune: Part Two
+  - 361743  # Top Gun: Maverick
+  - 299536  # Avengers: Infinity War
+  - 299534  # Avengers: Endgame
+  - 19995   # Avatar
+  - 76600   # Avatar: The Way of Water
+  - 83533   # Avatar: Fire and Ash
+  - 370172  # No Time to Die
+  - 524434  # Eternals
+  - 566525  # Shang-Chi and the Legend of the Ten Rings
+  - 453395  # Doctor Strange in the Multiverse of Madness
+  - 616037  # Thor: Love and Thunder
+  - 505642  # Black Panther: Wakanda Forever
+  - 640146  # Ant-Man and the Wasp: Quantumania
+  - 447365  # Guardians of the Galaxy Vol. 3
+  - 822119  # Captain America: Brave New World
+  - 533535  # Deadpool & Wolverine
+  - 667538  # Transformers: Rise of the Beasts
+  - 91314   # Transformers: Age of Extinction
+  - 335988  # Transformers: The Last Knight
+  - 823464  # Godzilla x Kong: The New Empire
+  - 762504  # Nope
+  - 617126  # The Fantastic 4: First Steps
+  - 38356   # Transformers: Dark of the Moon
+  - 687163  # Project Hail Mary
+
+# Optional: TMDB movie IDs that must never get the "imax" tag even if a file edition or keyword matches.
+exclude_tmdb_ids: []

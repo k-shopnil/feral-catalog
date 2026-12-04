@@ -7,7 +7,7 @@ pages:
     scope: {}
     hero: featured
     rows: [continue_watching, recently_added, new_episodes, trending, my_list, top_rated, modern_must_watch,
-           all_time_classics, critics_picks, by_language, collection_4k, anime_popular, hidden_gems, by_genre]
+           all_time_classics, critics_picks, by_language, collection_4k, imax, anime_popular, hidden_gems, by_genre]
   shows:
     scope: { kind: show, tags: { not_contains: anime } }
     hero: featured_any
@@ -15,7 +15,7 @@ pages:
   movies:
     scope: { kind: movie, tags: { not_contains: anime } }
     hero: featured_any
-    rows: [recently_added, trending_top10, top_rated, modern_must_watch, all_time_classics, collection_4k, by_language, by_genre]
+    rows: [recently_added, trending_top10, top_rated, modern_must_watch, all_time_classics, collection_4k, imax, by_language, by_genre]
   anime:
     scope: { tags: { contains: anime } }
     hero: featured_any
@@ -84,6 +84,11 @@ rows:
   - id: collection_4k
     title: In Stunning 4K
     where: { best_quality: "4K" }
+    order_by: [{ field: popularity }]
+    limit: 40
+  - id: imax
+    title: Experience in IMAX
+    where: { kind: movie, tags: { contains: imax } }
     order_by: [{ field: popularity }]
     limit: 40
   - id: anime_popular
