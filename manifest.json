@@ -1,0 +1,105 @@
+{
+ "schema": 2,
+ "catalog_version": 98,
+ "generated_at": 1796411737,
+ "snapshot": {
+  "version": 98,
+  "url": "snapshot/98.ndjson.gz",
+  "sha256": "87e2a97c3b54d711a552d4cf807a749df3be2dd19be5660760581b826534873c",
+  "bytes": 33368066
+ },
+ "deltas": [],
+ "rows": {
+  "url": "rows.json",
+  "version": "de725c754417"
+ },
+ "config": {
+  "url": "config.json",
+  "version": "e595421ca5a9"
+ },
+ "counts": {
+  "titles": 20191,
+  "seasons": 4986,
+  "episodes": 64443,
+  "versions": 114777,
+  "people": 500
+ },
+ "last_run": {
+  "started_at": 1796411517,
+  "finished_at": 1796411679,
+  "crawl": {
+   "listed": 5692,
+   "failed": 3,
+   "new_dirs": 0,
+   "new_files": 0,
+   "missing": 0,
+   "unstable_dirs": 11,
+   "sources": {
+    "ctgfun": {
+     "listed": 1586,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 4
+    },
+    "data": {
+     "listed": 2079,
+     "failed": 2,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 2
+    },
+    "ftp": {
+     "listed": 372,
+     "failed": 1,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 5
+    },
+    "dl": {
+     "listed": 941,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "media": {
+     "listed": 714,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    }
+   }
+  },
+  "process": {
+   "files": 28,
+   "movie": 7,
+   "episode": 21,
+   "special": 0,
+   "extra": 0,
+   "sample": 0,
+   "unknown": 0
+  },
+  "match": {
+   "works": 6,
+   "auto": 2,
+   "auto_low": 4,
+   "unmatched": 0,
+   "manual": 0,
+   "ignored": 0,
+   "error": 0
+  },
+  "enrich": {
+   "titles": 3,
+   "seasons": 1,
+   "failed": 0
+  },
+  "indexer_version": "0.2.0"
+ }
+}
