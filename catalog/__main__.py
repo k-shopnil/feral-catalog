@@ -32,6 +32,7 @@ import httpx
 
 from . import __version__, gdrive
 from .build import build, build_rows
+from .people import build_people
 from .crawler import Crawler
 from .db import connect, get_meta, set_meta
 from .enrich import enrich
@@ -126,9 +127,11 @@ def cmd_publish(conn, args, tmdb=None, run_info=None, pusher=push_pages, on_stag
     tmdb = tmdb or Tmdb(conn)
     on_stage("publish", "start")
     cat = build(conn, tmdb)
+    cat["people"] = build_people(conn, tmdb, cat["titles"])
     rows = build_rows(cat)
     res = publish(conn, cat, rows, run_info or {"finished_at": int(time.time())})
-    log.info("publish: %s (titles=%d episodes=%d versions=%d)", res, len(cat["titles"]), len(cat["episodes"]), len(cat["versions"]))
+    log.info("publish: %s (titles=%d episodes=%d versions=%d people=%d)", res, len(cat["titles"]), len(cat["episodes"]),
+             len(cat["versions"]), len(cat["people"]))
     on_stage("publish", "done", res)
     res["pushed"] = None  # None = no push needed or asked for; True/False = push result
     if not args.no_push and (res["changes"] or args.force_push or get_meta(conn, "pushed_version") != str(res["version"])):

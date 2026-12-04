@@ -19,7 +19,8 @@ from .settings import PAGES_BASE_URL, PAGES_BRANCH, PAGES_REPO, PAGES_REPO_SLUG,
 
 log = logging.getLogger("publish")
 
-ENTITIES = ("titles", "seasons", "episodes", "versions")
+# people last: app builds before 0.5 ignore unknown line types ("person"), so adding them is backward compatible
+ENTITIES = ("titles", "seasons", "episodes", "versions", "people")
 SNAPSHOT_EVERY_CHANGES = 2000
 SNAPSHOT_EVERY_SECONDS = 24 * 3600
 KEEP_DAYS = 14
@@ -30,7 +31,7 @@ def _hash(obj) -> str:
     return hashlib.sha1(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-ENTITY_TAG = {"titles": "title", "seasons": "season", "episodes": "episode", "versions": "version"}
+ENTITY_TAG = {"titles": "title", "seasons": "season", "episodes": "episode", "versions": "version", "people": "person"}
 
 
 def _write_gz(path: Path, obj) -> dict:
@@ -38,7 +39,7 @@ def _write_gz(path: Path, obj) -> dict:
 
     Line 1: {"type":"header","from_version":a,"to_version":b}
     Then:   {"t":"title|season|episode|version","op":"u","d":{...}}  or  {"t":...,"op":"d","id":"..."}
-    Order: titles, seasons, episodes, versions (parents before children).
+    Order: titles, seasons, episodes, versions, people (parents before children; people reference titles).
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [json.dumps({"type": "header", "from_version": obj["from_version"], "to_version": obj["to_version"]})]

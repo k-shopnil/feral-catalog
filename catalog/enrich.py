@@ -21,6 +21,7 @@ TITLE_TTL = 14 * 86400
 SEASON_TTL_ENDED = 30 * 86400
 SEASON_TTL_ONGOING = 86400
 CERT_COUNTRIES = ("US", "IN", "GB")
+WRITER_JOBS = {"Novel", "Screenplay", "Writer", "Story", "Book", "Author", "Original Story"}
 IMAGE_LANGS = "en,null,hi,ta,te,ml,kn,bn,ja,ko,zh,es,fr,de,tr,ar,ru,id,th,pt,it"
 TMDB_LOGO_CHECK_BASE = "https://image.tmdb.org/t/p/w185"
 _PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -337,6 +338,9 @@ def trim_title(
         ]
         crew = (d.get("credits") or {}).get("crew", [])
         directors = list(dict.fromkeys(c["name"] for c in crew if c.get("job") == "Director"))[:3]
+        # writers and source authors link adaptations of one author (Project Hail Mary <-> The Martian). Not
+        # "Characters" / "Comic Book" credits: those would tie every Marvel film to Stan Lee and Jack Kirby.
+        writers = list(dict.fromkeys(c["name"] for c in crew if c.get("job") in WRITER_JOBS))[:4]
         kw = [k["name"] for k in (d.get("keywords") or {}).get("keywords", [])][:15]
     else:
         cast = []
@@ -345,6 +349,7 @@ def trim_title(
             cast.append({"id": c["id"], "name": c["name"], "character": (roles[0].get("character") or "")[:60],
                          "profile_path": c.get("profile_path")})
         directors = [c["name"] for c in d.get("created_by", [])][:3]
+        writers = []
         kw = [k["name"] for k in (d.get("keywords") or {}).get("results", [])][:15]
     recs = [r["id"] for r in (d.get("recommendations") or {}).get("results", [])[:20]]
     sims = [r["id"] for r in (d.get("similar") or {}).get("results", [])[:20]]
@@ -375,6 +380,7 @@ def trim_title(
         "trailer_keys": _trailers((d.get("videos") or {}).get("results", []), d.get("original_language")),
         "cast": cast,
         "directors": directors,
+        "writers": writers,
         "imdb_id": ext.get("imdb_id") or d.get("imdb_id"),
         "tvdb_id": ext.get("tvdb_id"),
         "certification": _cert_movie(d) if is_movie else _cert_tv(d),

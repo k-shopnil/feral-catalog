@@ -10,7 +10,7 @@ import time
 from collections import defaultdict
 from datetime import date
 
-from . import aot
+from . import aot, similar
 from .match import apply_override
 from .names import LANG_WORDS
 from .settings import load_sources, load_yaml, source_of
@@ -339,7 +339,9 @@ def build(conn, tmdb: Tmdb | None) -> dict:
             "last_added_at": max(added) if added else None,
             "trending_rank": trend.get(tid),
             "daily_shuffle": int(hashlib.md5(f"{tid}{today}".encode()).hexdigest()[:6], 16),
-            "_rec": [("m" if tk == "movie" else "t") + str(i) for i in td.get("rec_ids", []) + td.get("similar_ids", [])],
+            "_rec_ids": [("m" if tk == "movie" else "t") + str(i) for i in td.get("rec_ids", [])],
+            "_sim_ids": [("m" if tk == "movie" else "t") + str(i) for i in td.get("similar_ids", [])],
+            "_writers": td.get("writers", []),
         }
         if tk == "tv":
             eps = [e for e in episodes.values() if e["title_id"] == tid and (tid == aot.AOT_TID or any(v["episode_id"] == e["id"] for v in vs))]
@@ -370,8 +372,12 @@ def build(conn, tmdb: Tmdb | None) -> dict:
             if ov.get("year") is not None:
                 t["year"] = int(ov["year"])
 
-    for t in titles.values():
-        t["similar_ids"] = [x for x in dict.fromkeys(t.pop("_rec")) if x in titles and x != t["id"]][:20]
+    neighbours = similar.compute(titles)
+    for tid, t in titles.items():
+        t.pop("_rec_ids", None)
+        t.pop("_sim_ids", None)
+        t.pop("_writers", None)
+        t["similar_ids"] = neighbours.get(tid, [])
 
     live_eps = {v["episode_id"] for v in versions.values() if v["episode_id"]}
     episodes = {k: v for k, v in episodes.items() if (k in live_eps or v["title_id"] == aot.AOT_TID) and v["title_id"] in titles}

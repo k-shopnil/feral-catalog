@@ -93,6 +93,12 @@ CREATE TABLE IF NOT EXISTS tmdb_season (    -- trimmed season details
   PRIMARY KEY (tmdb_id, season)
 );
 
+CREATE TABLE IF NOT EXISTS person_info (  -- featured people: trimmed TMDB person + Wikidata/Wikipedia facts
+  tmdb_id INTEGER PRIMARY KEY,
+  data TEXT NOT NULL,
+  fetched_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS published (
   entity TEXT NOT NULL,
   id TEXT NOT NULL,
