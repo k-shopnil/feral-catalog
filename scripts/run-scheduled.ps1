@@ -4,6 +4,16 @@ $ErrorActionPreference = "Continue"
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location $repo
 
+# Publish only from main. If this folder is switched to another branch (e.g. to work on the phone indexer),
+# skip the run instead of publishing that branch's code to every TV. Do side work in a separate worktree.
+$branch = (git -C $repo branch --show-current 2>$null | Out-String).Trim()
+if ($branch -ne "main") {
+    $shown = if ($branch) { $branch } else { "a detached commit" }
+    "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') skipped: folder is on $shown, not main" |
+        Add-Content (Join-Path $repo "logs\scheduled.log")
+    exit 0
+}
+
 $lock = Join-Path $repo "data\run.lock"
 if (Test-Path $lock) {
     $age = (Get-Date) - (Get-Item $lock).LastWriteTime
