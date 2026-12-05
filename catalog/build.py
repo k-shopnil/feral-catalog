@@ -292,7 +292,6 @@ def build(conn, tmdb: Tmdb | None) -> dict:
     rated = [t for t in titles_raw.values() if t.get("tmdb_votes")]
     C = sum(t["tmdb_rating"] or 0 for t in rated) / len(rated) if rated else 6.5
     M = 300
-    today = date.today().toordinal()
 
     seasons: dict[str, dict] = {}
     for tid, vs in t_versions.items():
@@ -338,7 +337,6 @@ def build(conn, tmdb: Tmdb | None) -> dict:
             "first_available_at": min(added) if added else None,
             "last_added_at": max(added) if added else None,
             "trending_rank": trend.get(tid),
-            "daily_shuffle": int(hashlib.md5(f"{tid}{today}".encode()).hexdigest()[:6], 16),
             "_rec_ids": [("m" if tk == "movie" else "t") + str(i) for i in td.get("rec_ids", [])],
             "_sim_ids": [("m" if tk == "movie" else "t") + str(i) for i in td.get("similar_ids", [])],
             "_writers": td.get("writers", []),
@@ -423,10 +421,27 @@ def _match_where(t: dict, where: dict, now: int) -> bool:
     return True
 
 
+def daily_shuffle(tid: str, day: int | None = None) -> int:
+    """A per-title number that changes every day, for rows.yaml `order_by: daily_shuffle` (Hidden Gems).
+
+    Computed while ordering rows, never stored in the title record: as a published field it changed all ~20k
+    titles every day, so each day's first publish crossed SNAPSHOT_EVERY_CHANGES and every TV re-imported the
+    whole catalog instead of a small delta.
+    """
+    day = date.today().toordinal() if day is None else day
+    return int(hashlib.md5(f"{tid}{day}".encode()).hexdigest()[:6], 16)
+
+
+# order_by fields computed on the fly instead of read from the title record
+_COMPUTED_FIELDS = {"daily_shuffle": lambda t: daily_shuffle(t["id"])}
+
+
 def _sort(items: list[dict], order: list[dict]) -> list[dict]:
     for o in reversed(order or []):
         f, desc = o["field"], o.get("dir", "desc") == "desc"
-        items.sort(key=lambda t: (t.get(f) is None, -(t.get(f) or 0) if desc else (t.get(f) or 0)))
+        get = _COMPUTED_FIELDS.get(f) or (lambda t, f=f: t.get(f))
+        vals = {id(t): get(t) for t in items}
+        items.sort(key=lambda t: (vals[id(t)] is None, -(vals[id(t)] or 0) if desc else (vals[id(t)] or 0)))
     return items
 
 

@@ -114,13 +114,8 @@ def publish(conn, cat: dict, rows: dict, run_info: dict) -> dict:
     snap_row = conn.execute("SELECT version FROM catalog_version WHERE kind='snapshot' ORDER BY version DESC LIMIT 1").fetchone()
     snap_v = snap_row["version"] if snap_row else version
     snap_path = SITE / "snapshot" / f"{snap_v}.ndjson.gz"
-    deltas = []
-    for r in conn.execute("SELECT version FROM catalog_version WHERE version > ? ORDER BY version", (snap_v,)):
-        p = SITE / "delta" / f"{r['version'] - 1}-{r['version']}.ndjson.gz"
-        if p.exists():
-            data = p.read_bytes()
-            deltas.append({"from": r["version"] - 1, "to": r["version"], "url": f"delta/{p.name}",
-                           "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
+    snap_bytes = snap_path.read_bytes() if snap_path.exists() else b""
+    deltas = _listed_deltas(version, snap_v, len(snap_bytes))
     rows_path = SITE / "rows.json"
     _write_json(rows_path, rows)
     config = load_yaml("app_config.yaml", {}) or {}
@@ -128,7 +123,6 @@ def publish(conn, cat: dict, rows: dict, run_info: dict) -> dict:
     config.setdefault("tmdb_attribution", "This product uses the TMDB API but is not endorsed or certified by TMDB.")
     config["version"] = _hash(config)[:12]
     _write_json(SITE / "config.json", config)
-    snap_bytes = snap_path.read_bytes() if snap_path.exists() else b""
     manifest = {
         "schema": SCHEMA,
         "catalog_version": version,
@@ -145,6 +139,32 @@ def publish(conn, cat: dict, rows: dict, run_info: dict) -> dict:
     (SITE / ".nojekyll").write_text("")
     _prune()
     return {"version": version, "changes": changes, "snapshot": snap_v, "deltas": len(deltas)}
+
+
+def _listed_deltas(version: int, snap_v: int, snap_size: int) -> list[dict]:
+    """The deltas the manifest lists: an unbroken chain ending at [version].
+
+    Every delta after the snapshot is listed (a fresh install applies them on top of it). Older ones still on disk
+    are listed too, newest first, while their total stays under the snapshot's size: a TV that was off when a new
+    snapshot was cut then catches up with small deltas instead of re-downloading and re-importing the whole catalog,
+    and a TV so far behind that its deltas would outweigh the snapshot still gets the snapshot.
+    """
+    out = []
+    older_bytes = 0
+    for v in range(version, 0, -1):
+        p = SITE / "delta" / f"{v - 1}-{v}.ndjson.gz"
+        if not p.exists():
+            break  # chain broken (pruned, or before the first publish): nothing older can be reached
+        size = p.stat().st_size
+        if v <= snap_v:
+            if older_bytes + size > snap_size:
+                break
+            older_bytes += size
+        data = p.read_bytes()
+        out.append({"from": v - 1, "to": v, "url": f"delta/{p.name}",
+                    "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
+    out.reverse()
+    return out
 
 
 def _prune():
