@@ -1,0 +1,183 @@
+{
+ "schema": 2,
+ "catalog_version": 118,
+ "generated_at": 1796541307,
+ "snapshot": {
+  "version": 109,
+  "url": "snapshot/109.ndjson.gz",
+  "sha256": "d7528c51bb1db6979d3ba9160dd5c49a372b50c91b5f847492b2ac89c7d03c69",
+  "bytes": 33210210
+ },
+ "deltas": [
+  {
+   "from": 107,
+   "to": 108,
+   "url": "delta/107-108.ndjson.gz",
+   "sha256": "3937a7a88cc2279da85e6e5f3e0d5b25bf656aba0a5cfb860f9780589a3ea37c",
+   "bytes": 96908
+  },
+  {
+   "from": 108,
+   "to": 109,
+   "url": "delta/108-109.ndjson.gz",
+   "sha256": "62575d8094c8f919ea8ef0ebf439a70de8656c3ff662570d3c9b97872233f329",
+   "bytes": 19151987
+  },
+  {
+   "from": 109,
+   "to": 110,
+   "url": "delta/109-110.ndjson.gz",
+   "sha256": "87a6aa5db69de5b76e98f1f80348de60002efa72b40b70c366f97d959dedbbb1",
+   "bytes": 101895
+  },
+  {
+   "from": 110,
+   "to": 111,
+   "url": "delta/110-111.ndjson.gz",
+   "sha256": "cc1ebb08fa669e708e6c6ddfbf5b7f08191858328bfb5dea8e99ab6d35652fd9",
+   "bytes": 95689
+  },
+  {
+   "from": 111,
+   "to": 112,
+   "url": "delta/111-112.ndjson.gz",
+   "sha256": "179695782bec148129f01201e16990d1d51d1ac6628d46e49f0d1a7b4a85add7",
+   "bytes": 150609
+  },
+  {
+   "from": 112,
+   "to": 113,
+   "url": "delta/112-113.ndjson.gz",
+   "sha256": "29ac5614f6fe870c304bde5a948ae9f34dba47317519c957e8af88169c2045d4",
+   "bytes": 80770
+  },
+  {
+   "from": 113,
+   "to": 114,
+   "url": "delta/113-114.ndjson.gz",
+   "sha256": "53ec03bb9023a6ae769cc846f8be2b78b96f55595af915e8db6a4a3f8c573c52",
+   "bytes": 90909
+  },
+  {
+   "from": 114,
+   "to": 115,
+   "url": "delta/114-115.ndjson.gz",
+   "sha256": "9d28c37cffff87187284afc33a0e496014dd64bbfcfd74102bba847567f909a6",
+   "bytes": 163930
+  },
+  {
+   "from": 115,
+   "to": 116,
+   "url": "delta/115-116.ndjson.gz",
+   "sha256": "9e68fdf81ec303b5cba1038e46148bf6d3d0d86db48287e0fecb8aa44707ec48",
+   "bytes": 91876
+  },
+  {
+   "from": 116,
+   "to": 117,
+   "url": "delta/116-117.ndjson.gz",
+   "sha256": "f2b4facf3a3cfca59d02f739eacebdbab53a9ff5ccea095cdff2d49f423ce7fa",
+   "bytes": 91836
+  },
+  {
+   "from": 117,
+   "to": 118,
+   "url": "delta/117-118.ndjson.gz",
+   "sha256": "5593f822533ec8599cc4cc0634aa395c760cef0cecb19bd8157048f891c5013e",
+   "bytes": 84269
+  }
+ ],
+ "rows": {
+  "url": "rows.json",
+  "version": "6cefa43c74f2"
+ },
+ "config": {
+  "url": "config.json",
+  "version": "e595421ca5a9"
+ },
+ "counts": {
+  "titles": 20193,
+  "seasons": 4986,
+  "episodes": 64447,
+  "versions": 114786,
+  "people": 500
+ },
+ "last_run": {
+  "started_at": 1796541110,
+  "finished_at": 1796541251,
+  "crawl": {
+   "listed": 5684,
+   "failed": 3,
+   "new_dirs": 0,
+   "new_files": 1,
+   "missing": 0,
+   "unstable_dirs": 0,
+   "sources": {
+    "ctgfun": {
+     "listed": 1582,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "data": {
+     "listed": 1281,
+     "failed": 2,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "ftp": {
+     "listed": 369,
+     "failed": 1,
+     "new_dirs": 0,
+     "new_files": 1,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "dl": {
+     "listed": 1738,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "media": {
+     "listed": 714,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    }
+   }
+  },
+  "process": {
+   "files": 0,
+   "movie": 0,
+   "episode": 0,
+   "special": 0,
+   "extra": 0,
+   "sample": 0,
+   "unknown": 0
+  },
+  "match": {
+   "works": 0,
+   "auto": 0,
+   "auto_low": 0,
+   "unmatched": 0,
+   "manual": 0,
+   "ignored": 0,
+   "error": 0
+  },
+  "enrich": {
+   "titles": 0,
+   "seasons": 0,
+   "failed": 0
+  },
+  "indexer_version": "0.2.0"
+ }
+}
