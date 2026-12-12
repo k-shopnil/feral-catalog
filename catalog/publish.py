@@ -15,7 +15,7 @@ import base64
 
 import httpx
 
-from .settings import PAGES_BASE_URL, PAGES_BRANCH, PAGES_REPO, PAGES_REPO_SLUG, SITE, load_yaml
+from .settings import CONFIG, PAGES_BASE_URL, PAGES_BRANCH, PAGES_REPO, PAGES_REPO_SLUG, SITE, load_yaml
 
 log = logging.getLogger("publish")
 
@@ -136,6 +136,7 @@ def publish(conn, cat: dict, rows: dict, run_info: dict) -> dict:
         "last_run": run_info,
     }
     _write_json(SITE / "manifest.json", manifest)
+    _copy_franchise_art()
     (SITE / ".nojekyll").write_text("")
     _prune()
     return {"version": version, "changes": changes, "snapshot": snap_v, "deltas": len(deltas)}
@@ -165,6 +166,28 @@ def _listed_deltas(version: int, snap_v: int, snap_size: int) -> list[dict]:
                     "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
     out.reverse()
     return out
+
+
+FRANCHISE_ART_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def _copy_franchise_art(src: Path | None = None, dest: Path | None = None) -> int:
+    """Owner-supplied franchise images (config/franchise_art/) served from Pages as franchise-art/<name>, for
+    backdrops TMDB and fanart.tv don't have. Mirrors the folder: an image removed from config leaves the site."""
+    src = src or CONFIG / "franchise_art"
+    dest = dest or SITE / "franchise-art"
+    wanted = {p.name: p for p in src.glob("*") if p.suffix.lower() in FRANCHISE_ART_EXT} if src.is_dir() else {}
+    if not wanted and not dest.exists():
+        return 0
+    dest.mkdir(parents=True, exist_ok=True)
+    for old in dest.glob("*"):
+        if old.name not in wanted:
+            old.unlink()
+    for name, p in wanted.items():
+        out = dest / name
+        if not out.exists() or out.read_bytes() != p.read_bytes():
+            shutil.copyfile(p, out)
+    return len(wanted)
 
 
 def _prune():

@@ -5,7 +5,8 @@
 mcu:  # Marvel Cinematic Universe: B2 L3. backdrop: Avengers: Infinity War (film backdrop); logo: Marvel Entertainment company logo
   backdrop: "/bOGkgRGdhrBYJSLpXaxhXVstddV.jpg"
   logo: "/837VMM4wOkODc1idNxGT0KQJlej.png"
-dc:  # DC: B5 L6 (Updated B5). backdrop: owner image pending, falls back for now; logo: DC company logo
+dc:  # DC: B5 L6 (Updated B5). backdrop: the owner's own image (config/franchise_art/dc.jpg, 1920x1080, served from Pages); logo: DC company logo
+  backdrop: "https://k-shopnil.github.io/feral-catalog/franchise-art/dc.jpg"
   logo: "/4Y00XuSMuP1gimd0jP6JT57QbCI.png"
 harry-potter:  # Harry Potter: B1 L1. backdrop: collection 1241 (Harry Potter Collection) official; logo: fanart.tv Harry Potter Collection
   backdrop: "/kmEsQL2vOTA0jnM28fXS45Ky8kX.jpg"
