@@ -1,0 +1,168 @@
+# Locked franchise artwork: the owner's audit of franchise-art-audit.xlsx, 2026-12-12.
+# Published inside rows.json as `franchise_art`; the TV app prefers it over title artwork.
+# backdrop / logo: a TMDB image path (/abc.jpg) or a full https URL. logo: none = the franchise name in type.
+# A franchise left out here (or a missing field) falls back to its most popular title's artwork.
+mcu:  # Marvel Cinematic Universe: B2 L3. backdrop: Avengers: Infinity War (film backdrop); logo: Marvel Entertainment company logo
+  backdrop: "/bOGkgRGdhrBYJSLpXaxhXVstddV.jpg"
+  logo: "/837VMM4wOkODc1idNxGT0KQJlej.png"
+dc:  # DC: B5 L6 (Updated B5). backdrop: owner image pending, falls back for now; logo: DC company logo
+  logo: "/4Y00XuSMuP1gimd0jP6JT57QbCI.png"
+harry-potter:  # Harry Potter: B1 L1. backdrop: collection 1241 (Harry Potter Collection) official; logo: fanart.tv Harry Potter Collection
+  backdrop: "/kmEsQL2vOTA0jnM28fXS45Ky8kX.jpg"
+  logo: "https://assets.fanart.tv/fanart/harry-potter-collection-51f37de5ea109.png"
+fantastic-beasts:  # Fantastic Beasts: B1 L1. backdrop: collection 435259 (Fantastic Beasts Collection) official; logo: fanart.tv Fantastic Beasts Collection
+  backdrop: "/oTAuBBcUiUBNKxurftOmEAoye0a.jpg"
+  logo: "https://assets.fanart.tv/fanart/-5c7ce1ed84b75.png"
+middle-earth:  # Middle-earth: B1 L3. backdrop: collection 119 (The Lord of the Rings Collection) official; logo: fanart.tv The Lord of the Rings Collection
+  backdrop: "/bccR2CGTWVVSZAG0yqmy3DIvhTX.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-lord-of-the-rings-collection-566f9e5e0af2c.png"
+star-wars:  # Star Wars: B3 L3. backdrop: collection 10 alt; logo: fanart.tv Star Wars Collection
+  backdrop: "/sGxcMvC6mfCzEir0c1tldsPhZEF.jpg"
+  logo: "https://assets.fanart.tv/fanart/star-wars-collection-548cb7d30e1bd.png"
+x-men:  # X-Men: B1 L1. backdrop: collection 748 (X-Men Collection) official; logo: fanart.tv X-Men Collection
+  backdrop: "/ykVHlrE3aSvHYeIXOrWDsYZ18vv.jpg"
+  logo: "https://assets.fanart.tv/fanart/x-men-collection-541c12315a874.png"
+conjuring:  # The Conjuring Universe: B1 L3. backdrop: collection 313086 (The Conjuring Collection) official; logo: fanart.tv The Conjuring Collection
+  backdrop: "/kHZaX0vuhZdbuq0WKU3BpA9WIQ0.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-conjuring-collection-5809d960edb98.png"
+monsterverse:  # MonsterVerse: B4 L2. backdrop: collection 1539140 alt; logo: fanart.tv Godzilla x Kong Collection
+  backdrop: "/9cSOtllotogPC8zTIn60PG1CrcI.jpg"
+  logo: "https://assets.fanart.tv/fanart/godzilla-x-kong-collection-6a5b79eb66a9f.png"
+star-trek:  # Star Trek: B1 L2. backdrop: collection 151 (Star Trek: The Original Series Collection) official; logo: fanart.tv Star Trek: The Original Series Collection
+  backdrop: "/qM8q2gWAeQF0XUpZ4XZc4CMX87a.jpg"
+  logo: "https://assets.fanart.tv/fanart/star-trek-the-original-series-collection-5210e13a472da.png"
+rocky-creed:  # Rocky & Creed: B2 L1. backdrop: collection 1575 alt; logo: fanart.tv Rocky Collection
+  backdrop: "/roo1HyMAuWycA3nY9Rv7leXzP44.jpg"
+  logo: "https://assets.fanart.tv/fanart/rocky-collection-5207c79ddca75.png"
+alien-predator:  # Alien & Predator: B2 L2. backdrop: collection 8091 alt; logo: fanart.tv Alien Collection
+  backdrop: "/52Lhwd7srnktMFDYkfhtMoZdabT.jpg"
+  logo: "https://assets.fanart.tv/fanart/alien-anthology-52df7ca3afd58.png"
+drishyam:  # Drishyam: B1 L1. backdrop: collection 1029834 (Drishyam Collection) official; logo: Drishyam
+  backdrop: "/b0omVIe88I2gPIPmX87VYScMsx5.jpg"
+  logo: "/qdWuxRoXUWCR6z4s2ex5ANXt6uv.png"
+james-bond:  # James Bond: B1 L1. backdrop: collection 645 (James Bond Collection) official; logo: fanart.tv James Bond Collection
+  backdrop: "/iMyzpZiBLoojAbWt1WfxfnHuf2P.jpg"
+  logo: "https://assets.fanart.tv/fanart/james-bond-collection-5283f5fa2e995.png"
+fast-furious:  # Fast & Furious: B1 L6. backdrop: collection 9485 (The Fast and the Furious Collection) official; logo: Fast & Furious
+  backdrop: "/z5A5W3WYJc3UVEWljSGwdjDgQ0j.jpg"
+  logo: "/AcSNp8Xw9NXKBPcqCeoOp857gcG.png"
+mission-impossible:  # Mission: Impossible: B2 L1. backdrop: collection 87359 alt; logo: fanart.tv Mission: Impossible Collection
+  backdrop: "/O1pefVMcQbgoJZNgIYbyRnvPUW.jpg"
+  logo: "https://assets.fanart.tv/fanart/mission-impossible-collection-520e0816325ea.png"
+jurassic:  # Jurassic Park & World: B2 L2. backdrop: collection 328 alt; logo: fanart.tv Jurassic Park Collection
+  backdrop: "/uprAZmIZPBYJkljz32DGEABJzc8.jpg"
+  logo: "https://assets.fanart.tv/fanart/jurassic-park-collection-520a369d510fa.png"
+pirates:  # Pirates of the Caribbean: B1 L1. backdrop: collection 295 (Pirates of the Caribbean Collection) official; logo: fanart.tv Pirates of the Caribbean Collection
+  backdrop: "/wxgD3fB5lQ2sGJLog0rvXW049Pf.jpg"
+  logo: "https://assets.fanart.tv/fanart/pirates-of-the-caribbean-collection-52c6edc220af4.png"
+hunger-games:  # The Hunger Games: B1 L1. backdrop: collection 131635 (The Hunger Games Collection) official; logo: fanart.tv The Hunger Games Collection
+  backdrop: "/Ipp7cegtub4t0mu7xaKLQkYoGc.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-hunger-games-collection-5326f49e2c72e.png"
+toy-story:  # Toy Story: B1 L3. backdrop: collection 10194 (Toy Story Collection) official; logo: Toy Story
+  backdrop: "/hApclyB9NEZEQujAVajzi5iWE4a.jpg"
+  logo: "/eX8LcW1zdjxvWNB5ZsZuhPO7NtP.png"
+terminator:  # The Terminator: B2 L1. backdrop: collection 528 alt; logo: fanart.tv The Terminator Collection
+  backdrop: "/cpmbkwSxZnKO69V82A9a34tvk2E.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-terminator-collection-52075e34eec14.png"
+matrix:  # The Matrix: B1 L2. backdrop: collection 2344 (The Matrix Collection) official; logo: fanart.tv The Matrix Collection
+  backdrop: "/bRm2DEgUiYciDw3myHuYFInD7la.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-matrix-collection-51f7834a031b3.png"
+john-wick:  # John Wick: B1 L4. backdrop: collection 404609 (John Wick Collection) official; logo: fanart.tv John Wick Collection
+  backdrop: "/fSwYa5q2xRkBoOOjueLpkLf3N1m.jpg"
+  logo: "https://assets.fanart.tv/fanart/john-wick-collection-60586b7932b9b.png"
+avatar:  # Avatar: B2 L2. backdrop: collection 87096 alt; logo: fanart.tv Avatar Collection
+  backdrop: "/uwP3B5zHP2Kq3XSP5VG9etDkFe4.jpg"
+  logo: "https://assets.fanart.tv/fanart/avatar-collection-6a5b78870992c.png"
+twilight:  # The Twilight Saga: B1 L1. backdrop: collection 33514 (Twilight Collection) official; logo: fanart.tv The Twilight Saga Collection
+  backdrop: "/3be0BffeZTyMbj4Ndzo6Y877SBQ.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-twilight-saga-collection-520befca9af41.png"
+shrek:  # Shrek: B1 L5. backdrop: collection 2150 (Shrek Collection) official; logo: Shrek
+  backdrop: "/lhsd1zCsq5UquvcNalmhuddV3tI.jpg"
+  logo: "/mEtAnquVJzgMwmBeZNw4fhccj2s.png"
+indiana-jones:  # Indiana Jones: B2 L3. backdrop: collection 84 alt; logo: fanart.tv The Indiana Jones Collection
+  backdrop: "/9f8kjuytZPJEPf1bhJgkekaoanr.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-indiana-jones-collection-5f01e8ec4bd51.png"
+ice-age:  # Ice Age: B2 L1. backdrop: collection 8354 alt; logo: fanart.tv Ice Age Collection
+  backdrop: "/ovWkSikbJUMwwmUdD6WTa1bbFrh.jpg"
+  logo: "https://assets.fanart.tv/fanart/ice-age-collection-51fb56fc385e7.png"
+back-to-the-future:  # Back to the Future: B1 L6. backdrop: collection 264 (Back to the Future Collection) official; logo: Back to the Future
+  backdrop: "/c9C9Pg2QctyjZHRmS0P8rZg1OTA.jpg"
+  logo: "/7hXsyx9em5FhNdeEf0tehFmG06r.png"
+transformers:  # Transformers: B1 L1. backdrop: collection 8650 (Transformers Collection) official; logo: fanart.tv Transformers Collection
+  backdrop: "/zvZBNNDWd5LcsIBpDhJyCB2MDT7.jpg"
+  logo: "https://assets.fanart.tv/fanart/transformers-collection-5206c757ede8b.png"
+godfather:  # The Godfather: B2 L4. backdrop: collection 230 alt; logo: fanart.tv The Godfather Collection
+  backdrop: "/mDMCET9Ens5ANvZAWRpluBsMAtS.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-godfather-collection-5535fdacb5636.png"
+saw:  # Saw: B2 L2. backdrop: collection 656 alt; logo: fanart.tv Saw Collection
+  backdrop: "/oLfS1lOmN2KIU2IQ200SDEPVEZe.jpg"
+  logo: "https://assets.fanart.tv/fanart/saw-collection-52094c11ab1fa.png"
+scream:  # Scream: B4 L1. backdrop: fanart.tv Scream Collection background; logo: fanart.tv Scream Collection
+  backdrop: "https://assets.fanart.tv/fanart/scream-collection-662779690d7f9.jpg"
+  logo: "https://assets.fanart.tv/fanart/scream-collection-52095dd117856.png"
+elm-street:  # A Nightmare on Elm Street: B4 L2. backdrop: fanart.tv A Nightmare on Elm Street Collection background; logo: fanart.tv A Nightmare on Elm Street Collection
+  backdrop: "https://assets.fanart.tv/fanart/a-nightmare-on-elm-street-collection-5bbd64bdcd264.jpg"
+  logo: "https://assets.fanart.tv/fanart/a-nightmare-on-elm-street-collection-51fe3d52b5870.png"
+final-destination:  # Final Destination: B1 L3. backdrop: collection 8864 (Final Destination Collection) official; logo: fanart.tv Final Destination Collection
+  backdrop: "/y3aWOInifbGKXM34KjtcMITrZRZ.jpg"
+  logo: "https://assets.fanart.tv/fanart/final-destination-collection-53387f905d706.png"
+insidious:  # Insidious: B1 L1. backdrop: collection 228446 (Insidious Collection) official; logo: fanart.tv Insidious Collection
+  backdrop: "/4AqPzs4OTdhZXU5kgkfqny01pvL.jpg"
+  logo: "https://assets.fanart.tv/fanart/insidious-collection-5324e765c41f3.png"
+die-hard:  # Die Hard: B2 L1. backdrop: collection 1570 alt; logo: fanart.tv Die Hard Collection
+  backdrop: "/5kHVblr87FUScuab1PVSsK692IL.jpg"
+  logo: "https://assets.fanart.tv/fanart/die-hard-collection-5356c2f8a9fd5.png"
+mad-max:  # Mad Max: B3 L4. backdrop: fanart.tv Mad Max Collection background; logo: fanart.tv Mad Max Collection
+  backdrop: "https://assets.fanart.tv/fanart/mad-max-collection-520dbc0bb96cc.jpg"
+  logo: "https://assets.fanart.tv/fanart/mad-max-collection-66de00f27ec2b.png"
+bourne:  # The Bourne Films: B1 L4. backdrop: collection 31562 (The Bourne Collection) official; logo: fanart.tv The Bourne Collection
+  backdrop: "/vA5xMglyZv7yzDTj1qUTU4OvelV.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-bourne-collection-5d4346db0de48.png"
+purge:  # The Purge: B1 L1. backdrop: collection 256322 (The Purge Collection) official; logo: fanart.tv The Purge Collection
+  backdrop: "/zLx0VxpzJt3E0cb4GodV10Wp0Lt.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-purge-collection-544f8abfc848f.png"
+resident-evil:  # Resident Evil: B3 L3. backdrop: fanart.tv Resident Evil Collection background; logo: Resident Evil
+  backdrop: "https://assets.fanart.tv/fanart/resident-evil-collection-5258751786cd6.jpg"
+  logo: "/5XZTuE1f7fF36OjwXTjUP6pYaXM.png"
+underworld:  # Underworld: B3 L2. backdrop: fanart.tv Underworld Collection background; logo: fanart.tv Underworld Collection
+  backdrop: "https://assets.fanart.tv/fanart/the-underworld-collection-523457a0aca3d.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-underworld-collection-5c9ad58f5b297.png"
+expendables:  # The Expendables: B2 L2. backdrop: collection 126125 alt; logo: fanart.tv The Expendables Collection
+  backdrop: "/lA7oDSt6LkyDqtbFGbyuG0afmTI.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-expendables-collection-520b3d30a55a1.png"
+bad-boys:  # Bad Boys: B1 L1. backdrop: collection 14890 (Bad Boys Collection) official; logo: fanart.tv Bad Boys Collection
+  backdrop: "/r8kZJbi6UNhilLhM5WhauYELIR8.jpg"
+  logo: "https://assets.fanart.tv/fanart/bad-boys-collection-51f3853f6be56.png"
+halloween:  # Halloween: B1 L8. backdrop: collection 91361 (Halloween Collection) official; logo: Halloween
+  backdrop: "/hUa3JDVZ1L0U7jSfFu4uvzoCJxs.jpg"
+  logo: "/d2W1LftG2NjPHlnUlHyGugiG8b.png"
+hotel-transylvania:  # Hotel Transylvania: B1 L4. backdrop: collection 185103 (Hotel Transylvania Collection) official; logo: Hotel Transylvania
+  backdrop: "/5MJt6g7k9gADQH4xHn5mOEMa3Vr.jpg"
+  logo: "/o5iC23EDHFBU3N9Pc9L5x5ZV1b5.png"
+golmaal:  # Golmaal: B1 L1. backdrop: collection 483464 (Golmaal Collection) official; logo: Golmaal: Fun Unlimited
+  backdrop: "/36q8lTey7UrgzTQoRtgrYl7FpDA.jpg"
+  logo: "/wsQ4VjBGUe34lxEor382Xx2DHPC.png"
+planet-of-the-apes:  # Planet of the Apes: B1 L1. backdrop: collection 173710 (Planet of the Apes (Reboot) Collection) official; logo: fanart.tv Planet of the Apes (Reboot) Collection
+  backdrop: "/iMhm0g555HgQNIXAMvnlgOiW5Rz.jpg"
+  logo: "https://assets.fanart.tv/fanart/planet-of-the-apes-reboot-collection-53b9bae832089.png"
+kung-fu-panda:  # Kung Fu Panda: B1 L1. backdrop: collection 77816 (Kung Fu Panda Collection) official; logo: fanart.tv Kung Fu Panda Collection
+  backdrop: "/2nbtv33hEk2CTnuMhTGZgsFdi3K.jpg"
+  logo: "https://assets.fanart.tv/fanart/kung-fu-panda-collection-520cf102d694f.png"
+how-to-train-your-dragon:  # How to Train Your Dragon: B2 L1. backdrop: collection 89137 alt; logo: fanart.tv How to Train Your Dragon Collection
+  backdrop: "/vBSuGU5OyJ5lGamkqXo2kVAe01F.jpg"
+  logo: "https://assets.fanart.tv/fanart/how-to-train-your-dragon-collection-54382e9597921.png"
+kingsman:  # Kingsman: B2 L3. backdrop: collection 391860 alt; logo: fanart.tv Kingsman Collection
+  backdrop: "/esDXPeq4eBLI5uIWH9QiyHkCUBB.jpg"
+  logo: "https://assets.fanart.tv/fanart/kingsman-collection-5fb6c9ecba604.png"
+men-in-black:  # Men in Black: B1 L1. backdrop: collection 86055 (Men in Black Collection) official; logo: fanart.tv Men In Black Collection
+  backdrop: "/xKz6YaOvmnIJQ3MYIpnaa7FBaAB.jpg"
+  logo: "https://assets.fanart.tv/fanart/men-in-black-collection-5245ed90980af.png"
+maze-runner:  # The Maze Runner: B4 L2. backdrop: fanart.tv The Maze Runner Collection background; logo: fanart.tv The Maze Runner Collection
+  backdrop: "https://assets.fanart.tv/fanart/the-maze-runner-collection-566c0ef6d1187.jpg"
+  logo: "https://assets.fanart.tv/fanart/the-maze-runner-collection-65bf8d67968cc.png"
+hangover:  # The Hangover: B2 L3. backdrop: collection 86119 alt; logo: The Hangover
+  backdrop: "/uEtsf26a9RsRDy85MOIv1xAj44x.jpg"
+  logo: "/zGE94lRWDqIB84MSnG8lPxHfSS.png"
+paddington:  # Paddington: B1 L2. backdrop: collection 488924 (Paddington Collection) official; logo: Paddington
+  backdrop: "/cpmSe7SerOiI1dRgQG328OaHNBl.jpg"
+  logo: "/chshHenTRPd7cSzlzBD0CpqYGTh.png"

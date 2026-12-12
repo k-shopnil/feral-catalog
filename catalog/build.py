@@ -445,6 +445,20 @@ def _sort(items: list[dict], order: list[dict]) -> list[dict]:
     return items
 
 
+def _franchise_art() -> dict:
+    """Locked franchise artwork for the TV app: {franchise id: {backdrop, logo}} (TMDB paths or full URLs, logo
+    "none" = name in type). Drops anything malformed so one bad entry can't break rows.json."""
+    raw = load_yaml("franchise_art.yaml", {}) or {}
+    out = {}
+    for fid, art in raw.items() if isinstance(raw, dict) else []:
+        if not isinstance(art, dict):
+            continue
+        keep = {k: art[k] for k in ("backdrop", "logo") if isinstance(art.get(k), str) and art[k].strip()}
+        if keep:
+            out[str(fid)] = keep
+    return out
+
+
 def build_rows(cat: dict) -> dict:
     cfg = load_yaml("rows.yaml", {}) or {}
     now = int(time.time())
@@ -510,5 +524,7 @@ def build_rows(cat: dict) -> dict:
             r = resolve(hd, scope) if hd else None
             used_hero[page] = r["items"] if r else []
     rows = {"pages": pages_out, "hero": used_hero}
+    # the owner's locked franchise artwork (config/franchise_art.yaml); in the version hash so TVs refetch on change
+    rows["franchise_art"] = _franchise_art()
     rows["version"] = hashlib.sha1(json.dumps(rows, sort_keys=True).encode()).hexdigest()[:12]
     return rows
