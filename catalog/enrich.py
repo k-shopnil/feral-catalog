@@ -456,6 +456,8 @@ def enrich(conn, tmdb: Tmdb, workers: int = 8, refresh_logos: bool = False) -> d
             log.warning("details %s/%s failed: %s", r["k"], r["id"], e)
             return r, None
 
+    if want:
+        log.info("details 0/%d", len(want))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for i, (r, data) in enumerate(pool.map(job, want)):
             if data is None:
@@ -501,6 +503,8 @@ def enrich(conn, tmdb: Tmdb, workers: int = 8, refresh_logos: bool = False) -> d
             log.warning("season %s/%s failed: %s", r["id"], r["s"], e)
             return r, None
 
+    if todo:
+        log.info("seasons 0/%d", len(todo))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for i, (r, d) in enumerate(pool.map(sjob, todo)):
             conn.execute(
@@ -511,5 +515,7 @@ def enrich(conn, tmdb: Tmdb, workers: int = 8, refresh_logos: bool = False) -> d
             stats["seasons"] += 1
             if i % 100 == 0:
                 conn.commit()
+                if i:
+                    log.info("seasons %d/%d", i, len(todo))
     conn.commit()
     return stats

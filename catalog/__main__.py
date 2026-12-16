@@ -9,6 +9,8 @@ Commands
   publish   build + publish       [--no-push]
   report    counts + reports/unmatched.csv + reports/low_confidence.csv
   doctor    connectivity checks
+  status    print current / last catalog run progress & status line
+  watch     live TUI monitor (progress bar + status line + log tail) for any running job
   export-state  consistent copy of data/state.db   --file PATH   (to move the indexer to another device)
   import-state  replace data/state.db with a copy  --file PATH   (the old one is kept as state.db.bak-<time>)
   drive-auth    one-time Google sign-in for the Drive state hand-off   --file client_secret_*.json
@@ -41,6 +43,7 @@ from .process import process_files
 from .publish import ensure_not_behind, fetch_remote_manifest, publish, push_pages, sync_site_from_pages
 from .settings import DATA, REPORTS, load_sources, setup_logging, tmdb_token
 from .tmdb import Tmdb
+from .tui import StatusTracker, cmd_status, cmd_watch
 
 log = logging.getLogger("catalog")
 
@@ -223,18 +226,24 @@ def import_state(src: str) -> str:
     return backup
 
 
-def run_with_handoff(args) -> dict:
+def run_with_handoff(args, on_stage=_no_stage) -> dict:
     """`run` wrapped in the Drive hand-off: lock, pull newer state, run, upload state, unlock."""
     t0 = time.time()
     device = gdrive.device_name()
     drive = gdrive.Drive()
+    on_stage("handoff", "start")
     lock = drive.acquire_lock(device)
     try:
-        log.info("drive: %s", gdrive.pull_if_newer(drive))
+        pull_info = gdrive.pull_if_newer(drive)
+        log.info("drive: %s", pull_info)
+        on_stage("handoff", "done", pull_info)
         conn = connect()
         try:
-            res = cmd_run(conn, args)
-            log.info("drive: %s", gdrive.push(drive, conn, device))
+            res = cmd_run(conn, args, on_stage=on_stage)
+            on_stage("upload", "start")
+            push_info = gdrive.push(drive, conn, device)
+            log.info("drive: %s", push_info)
+            on_stage("upload", "done", push_info)
         finally:
             conn.close()
     finally:
@@ -276,8 +285,8 @@ def cmd_drive(args, ap) -> None:
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="catalog")
     ap.add_argument("command", choices=["run", "crawl", "process", "match", "enrich", "publish", "report", "doctor",
-                                        "export-state", "import-state", "drive-auth", "drive-status", "drive-pull",
-                                        "drive-push", "drive-unlock"])
+                                        "status", "watch", "export-state", "import-state", "drive-auth",
+                                        "drive-status", "drive-pull", "drive-push", "drive-unlock"])
     ap.add_argument("--file", help="state.db path for export-state / import-state")
     ap.add_argument("--root", action="append", help="limit crawl to roots starting with this prefix")
     ap.add_argument("--full", action="store_true", help="re-list every directory")
@@ -286,9 +295,14 @@ def main(argv=None):
     ap.add_argument("--force-push", action="store_true")
     ap.add_argument("--refresh-logos", action="store_true", help="re-enrich titles missing logos or using .svg logos")
     ap.add_argument("--no-drive", action="store_true", help="run without the Google Drive state hand-off")
+    ap.add_argument("--no-tui", action="store_true", help="disable inline terminal progress bar")
     ap.add_argument("--budget-minutes", type=int, default=0)
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
+    if args.command == "status":
+        sys.exit(cmd_status())
+    if args.command == "watch":
+        sys.exit(cmd_watch())
     setup_logging(args.verbose)
     if args.command == "import-state":
         if not args.file:
@@ -298,34 +312,70 @@ def main(argv=None):
     if args.command.startswith("drive-"):
         cmd_drive(args, ap)
         return
-    if args.command == "run" and not args.no_drive and gdrive.configured():
-        run_with_handoff(args)
-        return
-    conn = connect()
-    t0 = time.time()
-    if args.command == "crawl":
-        cmd_crawl(conn, args)
-    elif args.command == "process":
-        log.info("process: %s", process_files(conn, load_sources(), limit=args.limit))
-    elif args.command == "match":
-        tmdb = Tmdb(conn)
-        log.info("match: %s", match_works(conn, tmdb, limit=args.limit))
-    elif args.command == "enrich":
-        tmdb = Tmdb(conn)
-        log.info("enrich: %s", enrich(conn, tmdb, refresh_logos=args.refresh_logos))
-    elif args.command == "publish":
-        cmd_publish(conn, args)
-    elif args.command == "report":
-        cmd_report(conn)
-    elif args.command == "doctor":
-        sys.exit(0 if cmd_doctor(conn) else 1)
-    elif args.command == "run":
-        cmd_run(conn, args)
-    elif args.command == "export-state":
-        if not args.file:
-            ap.error("export-state needs --file")
-        export_state(conn, args.file)
-    log.info("%s done in %.1fs", args.command, time.time() - t0)
+    track_cmds = {"run", "crawl", "process", "match", "enrich", "publish"}
+    tracker = None
+    if args.command in track_cmds:
+        budget_end = (time.time() + args.budget_minutes * 60) if args.budget_minutes else None
+        tracker = StatusTracker(args.command, budget_end=budget_end, tty=False if args.no_tui else None).attach()
+    ok = True
+    try:
+        if args.command == "run" and not args.no_drive and gdrive.configured():
+            run_with_handoff(args, on_stage=tracker.on_stage if tracker else _no_stage)
+            return
+        conn = connect()
+        t0 = time.time()
+        try:
+            if args.command == "crawl":
+                if tracker:
+                    tracker.on_stage("crawl", "start")
+                crawl_res = cmd_crawl(conn, args)
+                if tracker:
+                    tracker.on_stage("crawl", "done", crawl_res)
+            elif args.command == "process":
+                if tracker:
+                    tracker.on_stage("process", "start")
+                proc_res = process_files(conn, load_sources(), limit=args.limit)
+                log.info("process: %s", proc_res)
+                if tracker:
+                    tracker.on_stage("process", "done", proc_res)
+            elif args.command == "match":
+                if tracker:
+                    tracker.on_stage("match", "start")
+                tmdb = Tmdb(conn)
+                match_res = match_works(conn, tmdb, limit=args.limit)
+                log.info("match: %s", match_res)
+                if tracker:
+                    tracker.on_stage("match", "done", match_res)
+            elif args.command == "enrich":
+                if tracker:
+                    tracker.on_stage("enrich", "start")
+                tmdb = Tmdb(conn)
+                enrich_res = enrich(conn, tmdb, refresh_logos=args.refresh_logos)
+                log.info("enrich: %s", enrich_res)
+                if tracker:
+                    tracker.on_stage("enrich", "done", enrich_res)
+            elif args.command == "publish":
+                cmd_publish(conn, args, on_stage=tracker.on_stage if tracker else _no_stage)
+            elif args.command == "report":
+                cmd_report(conn)
+            elif args.command == "doctor":
+                ok = bool(cmd_doctor(conn))
+                sys.exit(0 if ok else 1)
+            elif args.command == "run":
+                cmd_run(conn, args, on_stage=tracker.on_stage if tracker else _no_stage)
+            elif args.command == "export-state":
+                if not args.file:
+                    ap.error("export-state needs --file")
+                export_state(conn, args.file)
+        finally:
+            conn.close()
+        log.info("%s done in %.1fs", args.command, time.time() - t0)
+    except Exception:
+        ok = False
+        raise
+    finally:
+        if tracker is not None:
+            tracker.detach(ok=ok)
 
 
 if __name__ == "__main__":

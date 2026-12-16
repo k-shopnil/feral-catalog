@@ -33,6 +33,7 @@ MAX_PEOPLE = 500
 BILLING_WEIGHT = (1.0, 0.5, 0.0)   # 1st, 2nd, 3rd billed
 CANDIDATES = 560         # a little over MAX_PEOPLE: people whose TMDB lookup fails or have no catalog titles drop out
 PERSON_TTL = 30 * 86400
+WIKI_SCHEMA = 2          # 2 = industry/type-filtered Wikidata affiliations + explicit SPARQL grouping
 TV_MIN_EPISODES = 3      # a TV credit counts only for a real role, not a guest spot
 WIKI_UA = "feral-catalog/1.0 (https://github.com/k-shopnil/feral-catalog)"
 UPCOMING_MAX_ORDER = 10  # an upcoming film counts only when they are billed in its top cast
@@ -185,8 +186,11 @@ def wikidata_affiliations(http: httpx.Client, qids: list[str]) -> dict[str, list
         query = f"""SELECT ?p ?co ?coLabel WHERE {{
   VALUES ?p {{ {values} }}
   {{ ?co wdt:P112 ?p }} UNION {{ ?co wdt:P127 ?p }} UNION {{ ?p wdt:P1830 ?co }}
-  {{ ?co wdt:P452 ?ind . VALUES ?ind {{ {" ".join("wd:" + q for q in AFFILIATION_INDUSTRIES)} }} }}
-  UNION {{ ?co wdt:P31 ?type . VALUES ?type {{ {" ".join("wd:" + q for q in AFFILIATION_TYPES)} }} }}
+  {{
+    {{ ?co wdt:P452 ?ind . VALUES ?ind {{ {" ".join("wd:" + q for q in AFFILIATION_INDUSTRIES)} }} }}
+    UNION
+    {{ ?co wdt:P31 ?type . VALUES ?type {{ {" ".join("wd:" + q for q in AFFILIATION_TYPES)} }} }}
+  }}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }}
 }}"""
         r = _get(http, SPARQL, {"query": query}, accept="application/sparql-results+json")
@@ -243,6 +247,9 @@ def fetch_wiki(records: list[dict]) -> None:
 
         def job(r):
             f = facts.get(r["wikidata_id"]) or {}
+            prev_wiki = r.get("wiki") if isinstance(r.get("wiki"), dict) else {}
+            if prev_wiki.get("bio"):
+                return r, f, {"extract": prev_wiki["bio"], "url": prev_wiki.get("url")}, False
             summary, failed = None, False
             if f.get("wiki_title"):
                 try:
@@ -281,7 +288,11 @@ def refresh(conn, tmdb: Tmdb | None, ids: list[int], workers: int = 8) -> dict[i
     if tmdb is None:
         return {pid: rec for pid, (rec, _) in cached.items()}
     stale = [pid for pid in ids if pid not in cached or now - cached[pid][1] > PERSON_TTL]
-    retry = [cached[pid][0] for pid in ids if pid in cached and pid not in stale and cached[pid][0].get("wiki_retry")]
+    retry = [
+        cached[pid][0] for pid in ids
+        if pid in cached and pid not in stale
+        and (cached[pid][0].get("wiki_retry") or cached[pid][0].get("wiki_schema", 1) < WIKI_SCHEMA)
+    ]
     if not stale and not retry:
         return {pid: rec for pid, (rec, _) in cached.items()}
     log.info("people: %d to fetch, %d wiki retries, of %d", len(stale), len(retry), len(ids))
@@ -314,6 +325,8 @@ def refresh(conn, tmdb: Tmdb | None, ids: list[int], workers: int = 8) -> dict[i
             if old_wiki and old_wiki.get("bio"):
                 rec["wiki"]["bio"], rec["wiki"]["url"] = old_wiki["bio"], old_wiki.get("url")
             rec["wiki_retry"] = True
+        else:
+            rec["wiki_schema"] = WIKI_SCHEMA
         at = now if pid in fresh_ids else cached[pid][1]
         conn.execute(
             "INSERT INTO person_info(tmdb_id,data,fetched_at) VALUES(?,?,?) "

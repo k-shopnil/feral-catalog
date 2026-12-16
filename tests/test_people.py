@@ -124,3 +124,38 @@ def test_failed_wiki_lookup_retries_only_the_wiki_part(monkeypatch):
     assert out["p100"]["bio_source"] == "wikipedia"
     people.build_people(conn, tmdb, titles)
     assert seen == [[100, 101, 102]]                                 # done: nothing retried again
+
+
+def test_old_wiki_schema_re_fetches_wiki_once_without_tmdb_refetch(monkeypatch):
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.executescript(cat_db.SCHEMA)
+    titles = {f"m{n}": _title(f"m{n}", [100, 101, 102]) for n in range(4)}
+    tmdb = _FakeTmdb()
+    monkeypatch.setattr(
+        people, "fetch_wiki",
+        lambda recs: [r.update({"wiki": {"bio": "b", "nationality": ["India"], "affiliations": ["Kolkata Knight Riders"], "url": "u"}}) for r in recs],
+    )
+    people.build_people(conn, tmdb, titles)
+    assert tmdb.calls == 3
+    # Simulate an older cached record from before WIKI_SCHEMA existed (no wiki_schema key).
+    for pid in (100, 101, 102):
+        row = json.loads(conn.execute("SELECT data FROM person_info WHERE tmdb_id=?", (pid,)).fetchone()["data"])
+        row.pop("wiki_schema", None)
+        conn.execute("UPDATE person_info SET data=? WHERE tmdb_id=?", (json.dumps(row), pid))
+    conn.commit()
+
+    refreshed = []
+    def fix_wiki(recs):
+        refreshed.append(sorted(r["tmdb_id"] for r in recs))
+        for r in recs:
+            r["wiki"] = {"bio": r["wiki"]["bio"], "nationality": ["India"], "affiliations": ["Red Chillies Entertainment"], "url": "u"}
+
+    monkeypatch.setattr(people, "fetch_wiki", fix_wiki)
+    out = people.build_people(conn, tmdb, titles)
+    assert tmdb.calls == 3                                           # no TMDB calls
+    assert refreshed == [[100, 101, 102]]                            # wiki refreshed once
+    assert out["p100"]["affiliations"] == ["Red Chillies Entertainment"]
+    people.build_people(conn, tmdb, titles)
+    assert refreshed == [[100, 101, 102]]                            # schema updated: skipped next run
+
