@@ -138,9 +138,29 @@ def load_yaml(name: str, default=None):
     return yaml.safe_load(p.read_text(encoding="utf-8")) or default
 
 
+LOG_KEEP_DAYS = 14  # run logs older than this are deleted at the start of the next run (owner: no storage that isn't needed)
+
+
+def prune_old_logs(now: float | None = None) -> list[str]:
+    """Delete *.log files in LOGS older than LOG_KEEP_DAYS. Returns the names deleted."""
+    import time
+
+    cutoff = (now or time.time()) - LOG_KEEP_DAYS * 86400
+    gone = []
+    for p in LOGS.glob("*.log"):
+        try:
+            if p.stat().st_mtime < cutoff:
+                p.unlink()
+                gone.append(p.name)
+        except OSError:
+            pass  # in use or already gone: the next run tries again
+    return sorted(gone)
+
+
 def setup_logging(verbose: bool = False) -> None:
     from datetime import datetime
 
+    prune_old_logs()
     logfile = LOGS / f"run-{datetime.now():%Y%m%d}.log"
     handlers: list[logging.Handler] = [
         logging.StreamHandler(),

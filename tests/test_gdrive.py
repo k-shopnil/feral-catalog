@@ -112,7 +112,18 @@ def test_no_pull_when_local_is_current_and_pull_when_behind(data, tmp_path_facto
     info = gdrive.pull_if_newer(d)
     assert info["pulled"] and info["local_generation"] == 1 and info["drive_generation"] == 2
     assert _marker(data / "state.db") == ("pc-newer", ("2",))
-    assert len(list(data.glob("state.db.bak-*"))) == 1   # old state kept, but only one backup
+    # no local copy of the old state (owner 2026-12-18): Drive keeps KEEP generations to roll back to
+    assert list(data.glob("state.db.bak-*")) == []
+
+
+def test_an_old_local_backup_is_removed_on_the_next_run_even_without_a_pull(data):
+    d = FakeDrive()
+    conn = _make_db(data / "state.db", 8, "current")
+    gdrive.push(d, conn, "pc")
+    conn.close()
+    (data / "state.db.bak-20261217-115050").write_bytes(b"x" * 1000)   # left by an earlier version
+    assert gdrive.pull_if_newer(d)["pulled"] is False
+    assert list(data.glob("state.db.bak-*")) == []
 
 
 def test_keeps_only_recent_generations(data, tmp_path_factory, monkeypatch):

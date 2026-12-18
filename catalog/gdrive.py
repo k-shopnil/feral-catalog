@@ -39,7 +39,8 @@ log = logging.getLogger("drive")
 SCOPE = "https://www.googleapis.com/auth/drive.file"
 FOLDER = "feral-catalog-state"
 KEEP = 10                       # state generations kept on Drive (rollback points)
-LOCAL_BACKUPS = 1               # state.db.bak-* files kept on this device after a pull
+LOCAL_BACKUPS = 0               # state.db.bak-* kept on this device: none, Drive already keeps KEEP generations
+                                # (a 569 MB copy each on phone and PC, 2026-12-18; owner: no storage that isn't needed)
 LOCK_TTL = 4 * 3600             # a lock older than this is treated as abandoned
 API = "https://www.googleapis.com/drive/v3"
 UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
@@ -270,6 +271,7 @@ def pull_if_newer(drive: Drive) -> dict:
     """Replace data/state.db with Drive's newest state if that is newer. Call before the db is opened."""
     from .__main__ import import_state
 
+    _prune_local_backups()  # every run, not only after a pull, so an old copy doesn't sit until the next pull
     db = DATA / "state.db"
     local = _local_generation(db)
     head = drive.head()
