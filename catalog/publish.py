@@ -248,6 +248,10 @@ def push_pages() -> bool:
     if r.returncode != 0:
         log.error("gh-pages push failed: %s", r.stderr.strip()[:500])
         return False
+    # Pages keeps only this one commit, so nothing local needs the older ones. Without expiring the reflog, every
+    # past publish (and its 33 MB snapshots) stays reachable and gc can't drop it: site/.git reached 1.5 GB by
+    # 2026-12-18 (570 reflog entries).
+    _git("reflog", "expire", "--expire=now", "--all", check=False)
     _git("gc", "-q", "--prune=now", check=False)
     log.info("pushed site to gh-pages (%s)", PAGES_BASE_URL)
     return True
