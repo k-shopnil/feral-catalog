@@ -267,6 +267,21 @@ def _prune_local_backups() -> None:
         p.unlink(missing_ok=True)
 
 
+def drop_local_state(conn_closed: bool = True) -> int:
+    """Delete this device's state.db (and its -wal/-shm). Call only after push() succeeded, with the db closed:
+    Drive then holds this exact state and the next run downloads it again (~96 MB gz, 2026-12-18).
+    The phone does this after every run (owner, 2026-12-18: no storage that isn't needed). Returns bytes freed."""
+    if not conn_closed:
+        raise RuntimeError("close the state db before dropping it")
+    freed = 0
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        p = DATA / f"state.db{suffix}"
+        if p.exists():
+            freed += p.stat().st_size
+            p.unlink()
+    return freed
+
+
 def pull_if_newer(drive: Drive) -> dict:
     """Replace data/state.db with Drive's newest state if that is newer. Call before the db is opened."""
     from .__main__ import import_state

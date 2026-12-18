@@ -156,3 +156,16 @@ def test_lock_blocks_the_other_device(data):
         d.acquire_lock("pc")
     d.release_lock(lock)
     d.acquire_lock("pc")
+
+
+def test_dropping_local_state_after_an_upload_and_pulling_it_back(data):
+    d = FakeDrive()
+    conn = _make_db(data / "state.db", 8, "phone-run")
+    gdrive.push(d, conn, "phone")
+    conn.close()
+    (data / "state.db-wal").write_bytes(b"w" * 10)
+    assert gdrive.drop_local_state() > 0
+    assert not any(data.glob("state.db*"))
+    info = gdrive.pull_if_newer(d)            # next run: nothing local, so Drive's copy comes back
+    assert info["pulled"] and info["local_generation"] is None
+    assert _marker(data / "state.db") == ("phone-run", ("1",))

@@ -295,6 +295,7 @@ def run(listener, home: str, config_dir: str, tmdb_token: str, github_token: str
     log = logging.getLogger("phone")
     conn = None
     drv, lock = None, None
+    uploaded = False  # Drive holds this run's state: the local copy can go (see the finally block)
     current = {"stage": "checks"}
 
     def on_stage(stage, state, detail=None):
@@ -345,6 +346,7 @@ def run(listener, home: str, config_dir: str, tmdb_token: str, github_token: str
             try:
                 up = gdrive.push(drv, conn, gdrive.device_name())
                 on_stage("upload", "done", up)
+                uploaded = True
             except Exception as e:  # noqa: BLE001 - the catalog itself is already published
                 on_stage("upload", "failed", {"error": str(e)})
                 log.error("drive upload failed: %s", e)
@@ -375,11 +377,20 @@ def run(listener, home: str, config_dir: str, tmdb_token: str, github_token: str
         return _json({"ok": False, "message": f"Failed during {current['stage']}: {e}", "log_file": str(log_file),
                       "stage": current["stage"]})
     finally:
+        closed = True
         if conn is not None:
             try:
                 conn.close()
             except Exception:  # noqa: BLE001
-                pass
+                closed = False
+        if uploaded and closed:
+            # The phone keeps no local copy between runs (569 MB): Drive has exactly this state, the next run downloads it.
+            try:
+                from . import gdrive as _gd
+                log.info("removed the local state copy (%d MB); it is on Drive and the next run downloads it",
+                         _gd.drop_local_state() // (1024 * 1024))
+            except Exception as e:  # noqa: BLE001 - keeping it is harmless
+                log.error("could not remove the local state copy: %s", e)
         if drv is not None:
             try:
                 if lock:

@@ -38,9 +38,10 @@ android {
         applicationId = "app.feral.catalog"
         minSdk = 24
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.5.6"
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        versionCode = 12
+        versionName = "0.5.7"
+        // phones only (owner, 2026-12-18: keep the app small); x86_64 was for emulators and doubled the native size (~15 MB)
+        ndk { abiFilters += listOf("arm64-v8a") }
         buildConfigField("String", "TMDB_TOKEN", "\"${secret("TMDB_READ_ACCESS")}\"")
         buildConfigField("String", "GITHUB_TOKEN", "\"${secret("GITHUB_TOKEN")}\"")
         buildConfigField("String", "FANART_KEY", "\"${secret("FANART_API_KEY")}\"")
@@ -51,8 +52,11 @@ android {
 
     buildTypes {
         release {
-            // Chaquopy calls the Kotlin listener by method name, so keep the code unobfuscated.
-            isMinifyEnabled = false
+            // Unused library code is removed (dex was 19 MB); names stay as they are (-dontobfuscate) and the app's own
+            // classes are kept whole, because Chaquopy calls the Kotlin listener by method name. See proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug") // sideload only, like the TV app's MVP builds
         }
     }

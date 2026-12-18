@@ -101,6 +101,7 @@ class RunService : Service() {
                 started, System.currentTimeMillis())
         }
         RunState.finish(outcome)
+        if (isRun) LastRun.save(this, outcome)
         ticker.interrupt()
         if (wake.isHeld) wake.release()
         busy = false
