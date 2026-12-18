@@ -41,7 +41,8 @@ android {
         versionCode = 12
         versionName = "0.5.7"
         // phones only (owner, 2026-12-18: keep the app small); x86_64 was for emulators and doubled the native size (~15 MB)
-        ndk { abiFilters += listOf("arm64-v8a") }
+        // emulator test builds only: ./gradlew assembleDebug -Pferal.abis=x86_64 (never install those on the phone)
+        ndk { abiFilters += ((findProperty("feral.abis") as String?)?.split(",") ?: listOf("arm64-v8a")) }
         buildConfigField("String", "TMDB_TOKEN", "\"${secret("TMDB_READ_ACCESS")}\"")
         buildConfigField("String", "GITHUB_TOKEN", "\"${secret("GITHUB_TOKEN")}\"")
         buildConfigField("String", "FANART_KEY", "\"${secret("FANART_API_KEY")}\"")
