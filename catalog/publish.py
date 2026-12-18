@@ -23,7 +23,10 @@ log = logging.getLogger("publish")
 ENTITIES = ("titles", "seasons", "episodes", "versions", "people")
 SNAPSHOT_EVERY_CHANGES = 2000
 SNAPSHOT_EVERY_SECONDS = 24 * 3600
-KEEP_DAYS = 14
+# What stays on Pages (see _prune): the newest SNAPSHOTS_KEPT snapshots, every delta the manifest lists, and any
+# unlisted file younger than PRUNE_GRACE_SECONDS (a TV that read the previous manifest may still be fetching it).
+SNAPSHOTS_KEPT = 2
+PRUNE_GRACE_SECONDS = 24 * 3600
 SCHEMA = 2  # 2 = NDJSON snapshots/deltas
 
 
@@ -138,7 +141,7 @@ def publish(conn, cat: dict, rows: dict, run_info: dict) -> dict:
     _write_json(SITE / "manifest.json", manifest)
     _copy_franchise_art()
     (SITE / ".nojekyll").write_text("")
-    _prune()
+    _prune(manifest)
     return {"version": version, "changes": changes, "snapshot": snap_v, "deltas": len(deltas)}
 
 
@@ -190,13 +193,39 @@ def _copy_franchise_art(src: Path | None = None, dest: Path | None = None) -> in
     return len(wanted)
 
 
-def _prune():
-    cutoff = time.time() - KEEP_DAYS * 86400
-    for sub in ("delta", "snapshot"):
-        files = sorted((SITE / sub).glob("*.ndjson.gz"), key=lambda p: p.stat().st_mtime)
-        for p in files[:-2]:  # always keep the newest two
-            if p.stat().st_mtime < cutoff:
-                p.unlink(missing_ok=True)
+def _prune(manifest: dict) -> list[str]:
+    """Delete published files no TV can be sent to. Returns the deleted paths (relative to site/).
+
+    TVs only ever download what manifest.json lists: one snapshot and an unbroken delta chain. A delta that has
+    fallen off the chain never comes back (_listed_deltas walks back from the newest and stops at the size cap), and a
+    TV always takes the newest snapshot, so older files are dead weight on Pages (2026-12-18: 805 of 871 MB, with
+    GitHub's site limit at 1 GB). The old rule kept everything for 14 days by file time, which also restarted on the
+    phone whenever it re-downloaded files from Pages.
+
+    Kept: the newest SNAPSHOTS_KEPT snapshots by version (the previous one for a TV mid-download when a new one is
+    cut), every listed file, and any unlisted file written in the last PRUNE_GRACE_SECONDS.
+    """
+    listed = {manifest["snapshot"]["url"]} | {d["url"] for d in manifest.get("deltas", [])}
+    cutoff = time.time() - PRUNE_GRACE_SECONDS
+    snaps = sorted((SITE / "snapshot").glob("*.ndjson.gz"), key=lambda p: _file_version(p) or -1)
+    newest = {f"snapshot/{p.name}" for p in snaps[-SNAPSHOTS_KEPT:]}
+    removed = []
+    for sub in ("snapshot", "delta"):
+        for p in (SITE / sub).glob("*.ndjson.gz"):
+            rel = f"{sub}/{p.name}"
+            if rel in listed or rel in newest or p.stat().st_mtime >= cutoff:
+                continue
+            p.unlink(missing_ok=True)
+            removed.append(rel)
+    if removed:
+        log.info("pruned %d unused file(s) from site/", len(removed))
+    return sorted(removed)
+
+
+def _file_version(p: Path) -> int | None:
+    """97 for snapshot/97.ndjson.gz (None if the name isn't a version number)."""
+    stem = p.name.split(".", 1)[0]
+    return int(stem) if stem.isdigit() else None
 
 
 def _git(*args, check=True):

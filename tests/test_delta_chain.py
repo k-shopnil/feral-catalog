@@ -46,3 +46,79 @@ def test_daily_shuffle_orders_rows_but_is_not_in_title_records():
     assert ranked == expected
     assert all("daily_shuffle" not in t for t in ranked)
     assert build.daily_shuffle("m1", 1) != build.daily_shuffle("m1", 2)
+
+
+def _file(site, rel, age_s=0):
+    import os
+    import time
+    p = site / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(b"x")
+    t = time.time() - age_s
+    os.utime(p, (t, t))
+    return p
+
+
+DAY = 24 * 3600
+
+
+def _manifest(snap_v, deltas):
+    return {"snapshot": {"url": f"snapshot/{snap_v}.ndjson.gz"},
+            "deltas": [{"url": f"delta/{a}-{a + 1}.ndjson.gz"} for a in deltas]}
+
+
+def test_prune_keeps_only_what_tvs_can_download(tmp_path, monkeypatch):
+    # live layout on 2026-12-18: 22 snapshots (97..285) and deltas both on and off the manifest's chain
+    monkeypatch.setattr(publish, "SITE", tmp_path)
+    snaps = [97, 98, 107, 109, 119, 264, 266, 272, 281, 285]
+    for v in snaps:
+        _file(tmp_path, f"snapshot/{v}.ndjson.gz", age_s=3 * DAY)
+    for a in range(150, 285):
+        _file(tmp_path, f"delta/{a}-{a + 1}.ndjson.gz", age_s=3 * DAY)
+    removed = publish._prune(_manifest(285, range(172, 285)))
+    left_snaps = sorted(p.name for p in (tmp_path / "snapshot").iterdir())
+    left_deltas = sorted(int(p.name.split("-")[0]) for p in (tmp_path / "delta").iterdir())
+    # newest two by version, not by name or file time ("97" sorts after "285" as text)
+    assert left_snaps == ["281.ndjson.gz", "285.ndjson.gz"]
+    assert left_deltas == list(range(172, 285))          # exactly the listed chain
+    assert "snapshot/97.ndjson.gz" in removed and "delta/150-151.ndjson.gz" in removed
+    assert len(removed) == len(snaps) - 2 + (172 - 150)
+
+
+def test_prune_never_removes_the_listed_snapshot_or_chain_however_old(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "SITE", tmp_path)
+    _file(tmp_path, "snapshot/10.ndjson.gz", age_s=400 * DAY)
+    _file(tmp_path, "snapshot/11.ndjson.gz", age_s=400 * DAY)
+    _file(tmp_path, "snapshot/12.ndjson.gz", age_s=400 * DAY)
+    for a in (8, 9, 10, 11):
+        _file(tmp_path, f"delta/{a}-{a + 1}.ndjson.gz", age_s=400 * DAY)
+    # the manifest still points at snapshot 10 (12 is newer on disk) and lists 9..12
+    publish._prune(_manifest(10, [9, 10, 11]))
+    assert (tmp_path / "snapshot/10.ndjson.gz").exists()
+    assert (tmp_path / "snapshot/11.ndjson.gz").exists() and (tmp_path / "snapshot/12.ndjson.gz").exists()
+    assert {p.name for p in (tmp_path / "delta").iterdir()} == {f"{a}-{a + 1}.ndjson.gz" for a in (9, 10, 11)}
+
+
+def test_prune_spares_unlisted_files_from_the_last_day(tmp_path, monkeypatch):
+    # a TV that fetched the previous manifest a moment ago may still be downloading what it listed
+    monkeypatch.setattr(publish, "SITE", tmp_path)
+    for v in (1, 2, 3):
+        _file(tmp_path, f"snapshot/{v}.ndjson.gz", age_s=2 * 3600 if v == 1 else 0)
+    _file(tmp_path, "delta/0-1.ndjson.gz", age_s=2 * 3600)
+    _file(tmp_path, "delta/1-2.ndjson.gz", age_s=2 * DAY)
+    assert publish._prune(_manifest(3, [])) == ["delta/1-2.ndjson.gz"]
+    assert (tmp_path / "snapshot/1.ndjson.gz").exists() and (tmp_path / "delta/0-1.ndjson.gz").exists()
+
+
+def test_prune_after_listing_keeps_the_chain_intact(tmp_path, monkeypatch):
+    # end to end with the real listing: pruning never breaks what _listed_deltas would list next time
+    monkeypatch.setattr(publish, "SITE", tmp_path)
+    for a in range(92, 104):
+        _delta(tmp_path, a, 900 if a == 96 else 50)
+    for d in (tmp_path / "delta").iterdir():
+        import os
+        os.utime(d, (0, 0))
+    _file(tmp_path, "snapshot/97.ndjson.gz", age_s=3 * DAY)
+    listed = publish._listed_deltas(104, 97, 1000)
+    publish._prune({"snapshot": {"url": "snapshot/97.ndjson.gz"}, "deltas": listed})
+    assert publish._listed_deltas(104, 97, 1000) == listed
