@@ -38,8 +38,8 @@ android {
         applicationId = "app.feral.catalog"
         minSdk = 24
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.5.4"
+        versionCode = 10
+        versionName = "0.5.5"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         buildConfigField("String", "TMDB_TOKEN", "\"${secret("TMDB_READ_ACCESS")}\"")
         buildConfigField("String", "GITHUB_TOKEN", "\"${secret("GITHUB_TOKEN")}\"")
