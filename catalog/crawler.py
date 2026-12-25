@@ -228,9 +228,9 @@ class Crawler:
                 else:
                     if row["obs_sig"] != sig:
                         conn.execute(
-                            "UPDATE file SET size_human=?,size_bytes=?,listed_mtime=?,added_at=?,obs_sig=?,obs_at=?,stable=0,"
+                            "UPDATE file SET size_human=?,size_bytes=?,listed_mtime=?,added_at=?,obs_sig=?,obs_at=?,stable=?,"
                             "parsed=0,last_seen_at=?,missing_since=NULL,url=? WHERE path=?",
-                            (e.size_human, e.size_bytes, e.mtime, added, sig, now, now, child_url, child_path),
+                            (e.size_human, e.size_bytes, e.mtime, added, sig, now, 1 if self.src.trusted else 0, now, child_url, child_path),
                         )
                     else:
                         stable = 1 if (row["stable"] or now - (row["obs_at"] or now) >= STABLE_AFTER) else 0

@@ -48,9 +48,10 @@ def episodes(folder: Path = FOLDER, now: float | None = None) -> dict[str, Path]
     now = now or time.time()
     found: dict[str, Path] = {}
     try:
-        places = [folder] + sorted(d for d in folder.iterdir() if d.is_dir() and IN_FOLDER.match(d.name))
-        for i, place in enumerate(places):
-            for p in sorted(place.iterdir() if i == 0 else place.rglob("*")):
+        # the "Harry ..." folder first: a repaired copy there replaces a loose file of the same name
+        places = sorted(d for d in folder.iterdir() if d.is_dir() and IN_FOLDER.match(d.name)) + [folder]
+        for place in places:
+            for p in sorted(place.iterdir() if place == folder else place.rglob("*")):
                 if p.name not in found and EPISODE.match(p.name) and p.is_file() and is_complete(p, now):
                     found[p.name] = p
     except OSError:

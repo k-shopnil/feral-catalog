@@ -46,6 +46,14 @@ def test_lists_only_finished_episodes(server):
     assert eps[0].size_bytes == 2 * 1024**2 and eps[0].mtime
 
 
+def test_copy_in_the_show_folder_wins(server):
+    url, s = server
+    loose = s.folder / EP
+    loose.write_bytes(b"loose")
+    os.utime(loose, (time.time() - 600,) * 2)
+    assert od.episodes(s.folder)[EP].parent.name == "Harry Porter (2026)"
+
+
 def test_ranges_and_refusals(server):
     url, s = server
     f = url + "Shows/Harry%20Potter%20(2026)/" + EP
@@ -76,3 +84,26 @@ def test_config():
     last = load_sources()[-1]
     assert (last.id, last.label, last.fallback, last.trusted) == ("ondemand", "Exclusive/On Demand", True, True)
     assert not any(s.fallback or s.trusted for s in load_sources()[:-1])
+
+
+def test_a_replaced_file_stays_published():
+    import dataclasses
+    import sqlite3
+
+    from catalog.crawler import Crawler
+    from catalog.db import SCHEMA
+
+    def stable_after_change(trusted):
+        conn = sqlite3.connect(":memory:")
+        conn.row_factory = sqlite3.Row
+        conn.executescript(SCHEMA)
+        src = dataclasses.replace(load_sources()[-1], trusted=trusted)
+        root = src.roots[0]
+        for size in ("1358M", "1359M"):
+            page = od.listing([(EP, od._stamp(time.time() - 3 * 3600), size)])
+            Crawler(conn, src).apply_listing(root.path, src.base_url, root, 1, parse_listing(page.decode()), False, set())
+        r = conn.execute("SELECT stable, parsed, size_human FROM file").fetchone()
+        return tuple(r)
+
+    assert stable_after_change(True) == (1, 0, "1359M")
+    assert stable_after_change(False) == (0, 0, "1359M")
