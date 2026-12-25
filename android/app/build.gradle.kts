@@ -38,8 +38,8 @@ android {
         applicationId = "app.feral.catalog"
         minSdk = 24
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.5.7"
+        versionCode = 13
+        versionName = "0.5.8"
         // phones only (owner, 2026-12-18: keep the app small); x86_64 was for emulators and doubled the native size (~15 MB)
         // emulator test builds only: ./gradlew assembleDebug -Pferal.abis=x86_64 (never install those on the phone)
         ndk { abiFilters += ((findProperty("feral.abis") as String?)?.split(",") ?: listOf("arm64-v8a")) }
