@@ -39,6 +39,36 @@ def _load_imax_config() -> tuple[set[int], set[int]]:
     return ids, excluded
 
 
+SPOTLIGHT_DAYS = 7  # a spotlight show leads for this long after each new episode (the app's NEW window, Repo.NEW_WINDOW_S)
+
+
+def _title_tweaks() -> dict[str, dict]:
+    """config/title_tweaks.yaml: {catalog title id: {backdrop, logo, spotlight}}. Malformed entries are dropped."""
+    raw = load_yaml("title_tweaks.yaml", {}) or {}
+    out = {}
+    for tid, tw in raw.items() if isinstance(raw, dict) else []:
+        if not isinstance(tw, dict):
+            continue
+        keep = {k: tw[k].strip() for k in ("backdrop", "logo") if isinstance(tw.get(k), str) and tw[k].strip()}
+        if tw.get("spotlight") is True:
+            keep["spotlight"] = True
+        if keep:
+            out[str(tid)] = keep
+    return out
+
+
+def _apply_tweak(t: dict, tweak: dict) -> None:
+    """The owner's artwork replaces TMDB's pick; the changed title record reaches TVs as a normal small update."""
+    if tweak.get("backdrop"):
+        # locked backdrops are text-free images, so cards still draw the logo over them
+        t["backdrop_path"] = t["card_backdrop_path"] = tweak["backdrop"]
+        t["card_backdrop_textless"] = True
+    if tweak.get("logo"):
+        t["logo_path"] = tweak["logo"]
+    if tweak.get("spotlight"):
+        t["tags"] = sorted({*t["tags"], "spotlight"})
+
+
 def _is_imax(tk: str, tmdb_id: int, td: dict, vs: list[dict], imax_ids: set[int], excluded_ids: set[int]) -> bool:
     """True when a movie qualifies for the catalog 'imax' tag via imax.yaml, Nolan 2008+, keyword, or non-CAM edition."""
     if tk != "movie" or tmdb_id in excluded_ids:
@@ -370,6 +400,10 @@ def build(conn, tmdb: Tmdb | None) -> dict:
             if ov.get("year") is not None:
                 t["year"] = int(ov["year"])
 
+    for tid, tweak in _title_tweaks().items():
+        if tid in titles:
+            _apply_tweak(titles[tid], tweak)
+
     neighbours = similar.compute(titles)
     for tid, t in titles.items():
         t.pop("_rec_ids", None)
@@ -459,6 +493,16 @@ def _franchise_art() -> dict:
     return out
 
 
+def _with_spotlight(hero: list[str], titles: list[dict], scope: dict, now: int) -> list[str]:
+    """[hero] led by the page's spotlight titles that got something new in the last SPOTLIGHT_DAYS, so the app always
+    has them among its hero candidates, whatever the row limits and ranks are."""
+    fresh = [t for t in titles if "spotlight" in t["tags"] and "cam_only" not in t["tags"]
+             and t.get("card_backdrop_path") and t.get("logo_path")
+             and _match_where(t, {"last_added_at": {"within_days": SPOTLIGHT_DAYS}}, now) and _match_where(t, scope, now)]
+    lead = [t["id"] for t in _sort(fresh, [{"field": "last_added_at"}])]
+    return lead + [i for i in hero if i not in lead]
+
+
 def build_rows(cat: dict) -> dict:
     cfg = load_yaml("rows.yaml", {}) or {}
     now = int(time.time())
@@ -522,7 +566,7 @@ def build_rows(cat: dict) -> dict:
         if hero_def:
             hd = defs.get(hero_def)
             r = resolve(hd, scope) if hd else None
-            used_hero[page] = r["items"] if r else []
+            used_hero[page] = _with_spotlight(r["items"] if r else [], titles, scope, now)
     rows = {"pages": pages_out, "hero": used_hero}
     # the owner's locked franchise artwork (config/franchise_art.yaml); in the version hash so TVs refetch on change
     rows["franchise_art"] = _franchise_art()

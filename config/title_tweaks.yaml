@@ -1,0 +1,15 @@
+# Owner's choices for single titles, keyed by catalog id ("m" = film, "t" = series, then the TMDB id).
+# They replace only what is named here; everything else about the title keeps updating from TMDB by itself.
+#   backdrop / logo: TMDB image paths. The backdrop must be text-free.
+#   spotlight: true = the series leads the app's hero for 7 days after every new episode.
+#              Film-camera copies and titles without artwork still never lead.
+# Delete an entry to go back to the automatic pick.
+
+# King (2026): TMDB's language-neutral logo is a crown symbol; use the red KING title and the brighter backdrop
+m1145110:
+  backdrop: "/mjiDUz5idO9LrJC40JphKmSqjfF.jpg"
+  logo: "/vRBIJv1e9IimrT4ttJ8KMvAX2JR.png"
+
+# Harry Potter (HBO series, premiered 2026-12-25), weekly episodes
+t224377:
+  spotlight: true
