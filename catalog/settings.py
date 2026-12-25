@@ -71,6 +71,8 @@ class Source:
     # the servers share folder names (disk1/ .. disk11/).
     prefix: str = ""
     label: str | None = None    # appended to Version.label for files from this source (None for the first)
+    fallback: bool = False      # its episodes and films are published only while no other source has them
+    trusted: bool = False       # lists only finished files, so they skip the wait for a second look (crawler `stable`)
     priority: int = 0           # 0 = first source in sources.yaml; lower wins when the same file is on several
 
     def rel_of(self, path: str) -> str:
@@ -108,6 +110,8 @@ def load_sources() -> list[Source]:
             exclude=s.get("exclude", []) or [],
             prefix=prefix,
             label=s.get("label") if i > 0 else None,
+            fallback=bool(s.get("fallback")),
+            trusted=bool(s.get("trusted")),
             priority=i,
         ))
     return out

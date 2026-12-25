@@ -218,7 +218,7 @@ class Crawler:
                 row = conn.execute("SELECT obs_sig,obs_at,stable FROM file WHERE path=?", (child_path,)).fetchone()
                 if row is None:
                     self.stats["new_files"] += 1
-                    old_enough = added is not None and added < now - 2 * 3600
+                    old_enough = self.src.trusted or (added is not None and added < now - 2 * 3600)
                     conn.execute(
                         "INSERT INTO file(path,url,dir_path,root,name,ext,role,size_human,size_bytes,listed_mtime,added_at,"
                         "first_seen_at,last_seen_at,obs_sig,obs_at,stable) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

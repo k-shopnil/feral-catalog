@@ -25,6 +25,16 @@ try {
     # lower our priority so the PC stays responsive
     (Get-Process -Id $PID).PriorityClass = "BelowNormal"
     git -C $repo pull --ff-only --quiet 2>&1 | Out-Null
+    # Exclusive/On Demand episodes (config/sources.yaml, id: ondemand): start their file server when it isn't running.
+    # A second copy can't take the port, so starting it twice does no harm.
+    $od = Select-String -Path "$repo\config\sources.yaml" -Pattern 'base_url: http://([\d.]+):(\d+)/' | Select-Object -First 1
+    if ($od) {
+        $odIp, $odPort = $od.Matches[0].Groups[1].Value, $od.Matches[0].Groups[2].Value
+        if (-not (Get-NetTCPConnection -State Listen -LocalPort $odPort -ErrorAction SilentlyContinue)) {
+            Start-Process -WindowStyle Hidden "$repo\.venv\Scripts\python.exe" "`"$repo\scripts\ondemand_server.py`" --bind $odIp --port $odPort"
+            Start-Sleep -Seconds 3
+        }
+    }
     & "$repo\.venv\Scripts\python.exe" -m catalog run --budget-minutes 20 *>> (Join-Path $repo "logs\scheduled.log")
 }
 finally {

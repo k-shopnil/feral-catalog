@@ -186,6 +186,15 @@ def _drop_cross_source_duplicates(rows: list, src_of: dict) -> list:
     return [r for r in rows if src_of[r["path"]].priority == best[key(r)]]
 
 
+def _drop_replaced_fallbacks(rows: list, src_of: dict) -> list:
+    """Copies from a `fallback` source go as soon as any other source has the same film or episode."""
+    def key(r):
+        return (r["wkind"], r["tmdb_id"], r["season"], r["episode"])
+
+    elsewhere = {key(r) for r in rows if not src_of[r["path"]].fallback}
+    return [r for r in rows if not src_of[r["path"]].fallback or key(r) not in elsewhere]
+
+
 def trending(tmdb: Tmdb) -> dict[str, int]:
     ranks: dict[str, int] = {}
     n = 0
@@ -215,7 +224,7 @@ def build(conn, tmdb: Tmdb | None) -> dict:
     overrides = load_yaml("overrides.yaml", []) or []
     imax_ids, imax_excluded = _load_imax_config()
     src_of = {r["path"]: source_of(sources, r["path"]) for r in rows}
-    rows = _drop_cross_source_duplicates(rows, src_of)
+    rows = _drop_replaced_fallbacks(_drop_cross_source_duplicates(rows, src_of), src_of)
     subs_by_dir = defaultdict(list)
     for s in conn.execute("SELECT name,url,dir_path FROM file WHERE role='subtitle' AND missing_since IS NULL"):
         subs_by_dir[s["dir_path"]].append(s)

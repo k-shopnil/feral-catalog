@@ -175,3 +175,15 @@ sources:
       - "**/GAMES/"
       - "**/lost+found/"
       - "**/.hls/"
+  # Exclusive/On Demand (owner, 2026-12-25): episodes shared on the home network by scripts/ondemand_server.py until one
+  # of the servers above has them; then `fallback` drops these copies by itself. Plays only on the home network.
+  # The address is the PC's own: if the router gives it another one, change it here.
+  - id: ondemand
+    base_url: http://192.168.0.135:8099/
+    label: "Exclusive/On Demand"
+    fallback: true
+    trusted: true
+    max_concurrency: 2
+    user_agent: "Feral-Indexer/1.0"
+    roots:
+      - { path: "Shows/", kind: show }
