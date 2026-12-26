@@ -1,0 +1,443 @@
+{
+ "schema": 2,
+ "catalog_version": 426,
+ "generated_at": 1798318083,
+ "snapshot": {
+  "version": 425,
+  "url": "snapshot/425.ndjson.gz",
+  "sha256": "a5067b3ca9ec64785231bd69c5a2e3b92104c4ce2e9813ab1e21be293f7374d7",
+  "bytes": 33351130
+ },
+ "deltas": [
+  {
+   "from": 379,
+   "to": 380,
+   "url": "delta/379-380.ndjson.gz",
+   "sha256": "348b5d8cff92c7e94d055d883ef5cce9997a80fa1be1e26ccb90e36184a1fd97",
+   "bytes": 74878
+  },
+  {
+   "from": 380,
+   "to": 381,
+   "url": "delta/380-381.ndjson.gz",
+   "sha256": "7ac725742ce2bf99a2911b6b4069c9d6f8f0cc422e7ac50d8c32b63729ace55a",
+   "bytes": 13985091
+  },
+  {
+   "from": 381,
+   "to": 382,
+   "url": "delta/381-382.ndjson.gz",
+   "sha256": "67081b498eec2bc79b5784b66ceedeeb6b7a8d8a5a6a37f4c6bedd6c4a57c14a",
+   "bytes": 2770869
+  },
+  {
+   "from": 382,
+   "to": 383,
+   "url": "delta/382-383.ndjson.gz",
+   "sha256": "244f3d2810d68b7f3f4e992c06b2fa0d65c1f727c4aa6a3823729c6a9ab58acc",
+   "bytes": 260634
+  },
+  {
+   "from": 383,
+   "to": 384,
+   "url": "delta/383-384.ndjson.gz",
+   "sha256": "700abbe0667fffcb8cac54599b2b3b85bea16c845ac6dcf7f55c449ae9b9bb0a",
+   "bytes": 70688
+  },
+  {
+   "from": 384,
+   "to": 385,
+   "url": "delta/384-385.ndjson.gz",
+   "sha256": "15bef16d05f3d8d1fe23f97075dbf38c8cfaa9f4ab887f22462c18357ca9fbe8",
+   "bytes": 253260
+  },
+  {
+   "from": 385,
+   "to": 386,
+   "url": "delta/385-386.ndjson.gz",
+   "sha256": "0cbe44524fa41072af91fdaffe0a2f6d350f964c10c9294ac2c79570dde0f337",
+   "bytes": 74266
+  },
+  {
+   "from": 386,
+   "to": 387,
+   "url": "delta/386-387.ndjson.gz",
+   "sha256": "53a90c231f17b73a1f3c118b8f3cbc62e1ba91665c3239482cb11836b08814b5",
+   "bytes": 374140
+  },
+  {
+   "from": 387,
+   "to": 388,
+   "url": "delta/387-388.ndjson.gz",
+   "sha256": "2e01a6ed1f51ef50cd452b9553dc050526dbad2436bdda8c5594ecbda2859381",
+   "bytes": 72310
+  },
+  {
+   "from": 388,
+   "to": 389,
+   "url": "delta/388-389.ndjson.gz",
+   "sha256": "094028d3cee90159b9ea8964451de94b6968f950701f0357786aef0f3dfc15f2",
+   "bytes": 2587359
+  },
+  {
+   "from": 389,
+   "to": 390,
+   "url": "delta/389-390.ndjson.gz",
+   "sha256": "e2eca2880abee45bf4a7df3a283956566562faede5b7cee717ca89658258bd5c",
+   "bytes": 79690
+  },
+  {
+   "from": 390,
+   "to": 391,
+   "url": "delta/390-391.ndjson.gz",
+   "sha256": "df8e00d6225e39caa1e898ba1fc9c62cea8cd1ad5df8e5dd165c53c969130d93",
+   "bytes": 67727
+  },
+  {
+   "from": 391,
+   "to": 392,
+   "url": "delta/391-392.ndjson.gz",
+   "sha256": "7637206a23708609abc672085a67faa0140a1ebbf3d3b5ad5274773947f74380",
+   "bytes": 67825
+  },
+  {
+   "from": 392,
+   "to": 393,
+   "url": "delta/392-393.ndjson.gz",
+   "sha256": "5788a51c8cd248a8df1789da88524eced9e8a1ce676722e8c673377415632fbc",
+   "bytes": 147398
+  },
+  {
+   "from": 393,
+   "to": 394,
+   "url": "delta/393-394.ndjson.gz",
+   "sha256": "fb3f8238c80d60d8ec7c2cedc1979d248ea8d267d32869c42ec20f2fbac531b1",
+   "bytes": 67667
+  },
+  {
+   "from": 394,
+   "to": 395,
+   "url": "delta/394-395.ndjson.gz",
+   "sha256": "08167cd6638a0122a7cebca5026a9c257f8d15ef6a20640944b8d205cb4a041c",
+   "bytes": 910868
+  },
+  {
+   "from": 395,
+   "to": 396,
+   "url": "delta/395-396.ndjson.gz",
+   "sha256": "c44295a60cffce3777ac5be8740f987b56b992c7723dd8c9fd28eab1aac6a5af",
+   "bytes": 68016
+  },
+  {
+   "from": 396,
+   "to": 397,
+   "url": "delta/396-397.ndjson.gz",
+   "sha256": "c416e05b442b9f7589a87aa62c531c48771048f48cb5dd530e16747866c42dae",
+   "bytes": 1343856
+  },
+  {
+   "from": 397,
+   "to": 398,
+   "url": "delta/397-398.ndjson.gz",
+   "sha256": "ae10f174ec4ebb7ee10dcb4f65139e924009c5cc1079ebe6bbda210402fe9084",
+   "bytes": 68861
+  },
+  {
+   "from": 398,
+   "to": 399,
+   "url": "delta/398-399.ndjson.gz",
+   "sha256": "179a1cd17aaa8b3d3b3721e7a8e7d9fa6e5db37655e2fc2df676b6910aaa76ac",
+   "bytes": 61645
+  },
+  {
+   "from": 399,
+   "to": 400,
+   "url": "delta/399-400.ndjson.gz",
+   "sha256": "304c130f81e6c2d52f8ae37d5630f3b4714de3fdaaebca57f8e997eccad8836e",
+   "bytes": 73394
+  },
+  {
+   "from": 400,
+   "to": 401,
+   "url": "delta/400-401.ndjson.gz",
+   "sha256": "61640fb0976cf691bcab0831c60d7b2e1725486f7829de7f0d06c86b8c0a27b3",
+   "bytes": 541782
+  },
+  {
+   "from": 401,
+   "to": 402,
+   "url": "delta/401-402.ndjson.gz",
+   "sha256": "24bbe6df3d348e85e212f07ec5f9f6e492d8622327b1173f2c14cbec4c84440c",
+   "bytes": 74799
+  },
+  {
+   "from": 402,
+   "to": 403,
+   "url": "delta/402-403.ndjson.gz",
+   "sha256": "c3ceb5b279dfd54f088023b86af3db02fa970beb03484355866b44aff2a27c68",
+   "bytes": 66499
+  },
+  {
+   "from": 403,
+   "to": 404,
+   "url": "delta/403-404.ndjson.gz",
+   "sha256": "fdbca2bc0ca8ebab06e32c9f5dff6364116efa608979c2b65fc99a7930432ec3",
+   "bytes": 70715
+  },
+  {
+   "from": 404,
+   "to": 405,
+   "url": "delta/404-405.ndjson.gz",
+   "sha256": "2b79be9655e69f61c38f13c8b8063b2b27bcb9f65f85d12562fa7df29ccb5382",
+   "bytes": 140577
+  },
+  {
+   "from": 405,
+   "to": 406,
+   "url": "delta/405-406.ndjson.gz",
+   "sha256": "846d569a5e26c953a2d2592396db2b5f21bd15245b6943407ff09378e15a3c09",
+   "bytes": 70786
+  },
+  {
+   "from": 406,
+   "to": 407,
+   "url": "delta/406-407.ndjson.gz",
+   "sha256": "843354bd35d1f9d153671b923bca8d98f65c08da9f6985e3b8410502704caeca",
+   "bytes": 71952
+  },
+  {
+   "from": 407,
+   "to": 408,
+   "url": "delta/407-408.ndjson.gz",
+   "sha256": "a8374a0108108e5d3d0051642db688d431cbc0f112521a3151e0b001c37ae9c9",
+   "bytes": 1607815
+  },
+  {
+   "from": 408,
+   "to": 409,
+   "url": "delta/408-409.ndjson.gz",
+   "sha256": "8d14a16c6a92231cc8d5917b2a54c94107a5cc5a894f5a63a58681f3d5d16dae",
+   "bytes": 908394
+  },
+  {
+   "from": 409,
+   "to": 410,
+   "url": "delta/409-410.ndjson.gz",
+   "sha256": "d4e234e47386b3304e40aa7d553bc15240e22f3e710d389ca746243971a6d0c7",
+   "bytes": 75243
+  },
+  {
+   "from": 410,
+   "to": 411,
+   "url": "delta/410-411.ndjson.gz",
+   "sha256": "c32df6398a558ac312e8ef5027c6cdd3a030f2d2e1f06ecb25e118b4031f9599",
+   "bytes": 758008
+  },
+  {
+   "from": 411,
+   "to": 412,
+   "url": "delta/411-412.ndjson.gz",
+   "sha256": "950ac0eb738bd897ed603f9c40edd1fd0dd6ed3d01fc8e55bc38aa05f25af53f",
+   "bytes": 61037
+  },
+  {
+   "from": 412,
+   "to": 413,
+   "url": "delta/412-413.ndjson.gz",
+   "sha256": "0c67b0474f8f5c9e4898be897cc78be23d54afaee0e0249864c8e33b22666b5d",
+   "bytes": 73128
+  },
+  {
+   "from": 413,
+   "to": 414,
+   "url": "delta/413-414.ndjson.gz",
+   "sha256": "b020630925ecebffa5a4a3aedd064858666358ed3226c0a260442e876189d04f",
+   "bytes": 70057
+  },
+  {
+   "from": 414,
+   "to": 415,
+   "url": "delta/414-415.ndjson.gz",
+   "sha256": "67a7b6aa7744147b0d012ad7401a5e8943e87741aeb8d081d8c8ff251dda9579",
+   "bytes": 77225
+  },
+  {
+   "from": 415,
+   "to": 416,
+   "url": "delta/415-416.ndjson.gz",
+   "sha256": "b6ed18c0fb9f3638c5d5f789a2663dabf7d6303da8e80f223cb80915006ab4b2",
+   "bytes": 69261
+  },
+  {
+   "from": 416,
+   "to": 417,
+   "url": "delta/416-417.ndjson.gz",
+   "sha256": "50b55b642c16b5395b528065bd33bbf229f49e9d577b9c4c572e47e1955eb3b2",
+   "bytes": 147660
+  },
+  {
+   "from": 417,
+   "to": 418,
+   "url": "delta/417-418.ndjson.gz",
+   "sha256": "124949bff6f2b89bd159d00f55abbe5cc5d366f4a6989e4dce25e14d187105b9",
+   "bytes": 72540
+  },
+  {
+   "from": 418,
+   "to": 419,
+   "url": "delta/418-419.ndjson.gz",
+   "sha256": "1c8607b1743d96d716e75f72e19963b32f9c2d97439911551b756c15d44045b0",
+   "bytes": 74832
+  },
+  {
+   "from": 419,
+   "to": 420,
+   "url": "delta/419-420.ndjson.gz",
+   "sha256": "7d70b2ebca92a2d04897f382701f4f844c4180007c4b465365c6019e2295920d",
+   "bytes": 73820
+  },
+  {
+   "from": 420,
+   "to": 421,
+   "url": "delta/420-421.ndjson.gz",
+   "sha256": "70481ef5d4ae7ec3e20d2dc27eaa0960de2aa42f34f54b8d764a521354810c4c",
+   "bytes": 208460
+  },
+  {
+   "from": 421,
+   "to": 422,
+   "url": "delta/421-422.ndjson.gz",
+   "sha256": "603ad317b4e1d10ac9ecdee700246dea4cbb2861e2ff816b7c1bcca09b16d177",
+   "bytes": 75233
+  },
+  {
+   "from": 422,
+   "to": 423,
+   "url": "delta/422-423.ndjson.gz",
+   "sha256": "095e948e0f9ccd7d6fe136377d48a2ad305a62024b160cfbcdcc2bc417a64211",
+   "bytes": 69640
+  },
+  {
+   "from": 423,
+   "to": 424,
+   "url": "delta/423-424.ndjson.gz",
+   "sha256": "048b4dd24d963f7faa63c8a21b7414e4e36750c11aaf8ae0ca53409d01870d08",
+   "bytes": 76196
+  },
+  {
+   "from": 424,
+   "to": 425,
+   "url": "delta/424-425.ndjson.gz",
+   "sha256": "fb63c929b86461e76ad0870c4fc5a834463db692b8031a09b8d395d0c1672ec5",
+   "bytes": 458907
+  },
+  {
+   "from": 425,
+   "to": 426,
+   "url": "delta/425-426.ndjson.gz",
+   "sha256": "18ab30a292e8f20cbd31c400f5eff115ec4109073ba77cc3b5f66e18df3db597",
+   "bytes": 71282
+  }
+ ],
+ "rows": {
+  "url": "rows.json",
+  "version": "314953d37354"
+ },
+ "config": {
+  "url": "config.json",
+  "version": "e595421ca5a9"
+ },
+ "counts": {
+  "titles": 20294,
+  "seasons": 5005,
+  "episodes": 64656,
+  "versions": 115384,
+  "people": 500
+ },
+ "last_run": {
+  "started_at": 1798317726,
+  "finished_at": 1798318012,
+  "crawl": {
+   "listed": 5716,
+   "failed": 3,
+   "new_dirs": 0,
+   "new_files": 0,
+   "missing": 0,
+   "unstable_dirs": 1,
+   "sources": {
+    "ctgfun": {
+     "listed": 1596,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "data": {
+     "listed": 2079,
+     "failed": 2,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 1
+    },
+    "ftp": {
+     "listed": 384,
+     "failed": 1,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "dl": {
+     "listed": 941,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "media": {
+     "listed": 714,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    },
+    "ondemand": {
+     "listed": 2,
+     "failed": 0,
+     "new_dirs": 0,
+     "new_files": 0,
+     "missing": 0,
+     "unstable_dirs": 0
+    }
+   }
+  },
+  "process": {
+   "files": 1,
+   "movie": 0,
+   "episode": 1,
+   "special": 0,
+   "extra": 0,
+   "sample": 0,
+   "unknown": 0
+  },
+  "match": {
+   "works": 0,
+   "auto": 0,
+   "auto_low": 0,
+   "unmatched": 0,
+   "manual": 0,
+   "ignored": 0,
+   "error": 0
+  },
+  "enrich": {
+   "titles": 0,
+   "seasons": 0,
+   "failed": 5
+  },
+  "indexer_version": "0.2.0"
+ }
+}
