@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from rapidfuzz import fuzz
 
-from .names import norm_key, strip_season_suffix
+from .names import LANG_WORDS, languages_in, norm_key, strip_season_suffix
 from .settings import load_yaml
 from .tmdb import Tmdb
 
@@ -167,6 +167,97 @@ def match_one(tmdb: Tmdb, work: dict) -> tuple[str, int | None, float, float, li
     return status, top["id"] if status != "unmatched" else None, top_s, margin, brief
 
 
+# Languages a film is commonly dubbed into: next to another audio language they say nothing about which film it is.
+_DUB_LANGS = {"hi", "en"}
+_DUBBED = re.compile(r"\bdubbed\b", re.I)
+_LANG_FOLDER = re.compile(r"(?<![A-Za-z])(?:" + "|".join(LANG_WORDS) + r")[\s_-]*movies?(?![A-Za-z])", re.I)
+
+
+def _film_lang(code: str | None) -> str | None:
+    """TMDB files Cantonese films under "cn"; file names only give us "zh"."""
+    return "zh" if code == "cn" else code
+
+
+def _file_langs(path: str, parsed: dict) -> set[str]:
+    """Languages named by the file, else by the nearest language folder it sits in ("New English Movies/")."""
+    langs = set(parsed.get("languages") or [])
+    if not langs:
+        for folder in reversed(path.split("/")[:-1]):
+            if _LANG_FOLDER.search(folder):
+                return set(languages_in(folder))
+    return langs
+
+
+def _own_langs(path: str, parsed: dict, langs: set[str]) -> set[str]:
+    """Those of langs that may be the original one. Real dubs are mostly multi-audio files or say "Dubbed"."""
+    if _DUBBED.search("/".join(path.split("/")[-2:])):  # the file and its release folder
+        return set()
+    if len(langs) > 1 or parsed.get("dual_audio"):
+        return langs - _DUB_LANGS
+    return langs
+
+
+def split_same_name_films(conn, overrides: list[dict] | None = None) -> int:
+    """Different films can share a name and year (Leo 2023: English and Tamil), and movie works are keyed by just
+    those two. Move the files whose language says they are the other film to a work of their own, "<key>|<lang>".
+
+    A file moves only when its language is not the matched film's and TMDB has a film with exactly this name, within
+    a year, originally in the file's language. Without one it is a dub and stays. A film whose TMDB name differs
+    needs an override on the split key ("m|boss|2013|bn"). Uses the candidates stored by match_one: no requests.
+    """
+    now = int(time.time())
+    pinned: dict[str, dict[str, int]] = {}
+    for o in overrides or []:
+        parts = o.get("match", "").split("|")
+        if len(parts) == 4 and parts[0] == "m" and o.get("tmdb"):
+            pinned.setdefault("|".join(parts[:3]), {})[parts[3]] = int(o["tmdb"]["id"])
+    moved = 0
+    works = conn.execute(
+        "SELECT * FROM work WHERE kind='movie' AND status IN ('auto','auto_low') AND candidates IS NOT NULL"
+    ).fetchall()
+    for w in works:
+        if w["key"].count("|") != 2:
+            continue  # already a split work
+        cands = json.loads(w["candidates"] or "[]")
+        current = next((c for c in cands if c["id"] == w["tmdb_id"]), None)
+        if current is None:
+            continue
+        own = _film_lang(current["lang"])
+        others: dict[str, tuple[int, float, str]] = {}  # language -> best film in it (candidates are best first)
+        for c in cands:
+            lang = _film_lang(c["lang"])
+            if (lang and lang != own and lang not in others and w["year"] and c["year"]
+                    and abs(c["year"] - w["year"]) <= 1 and norm_key(c["name"] or "") == norm_key(w["title"])):
+                others[lang] = (c["id"], c["score"], "auto_low")
+        for lang, tmdb_id in pinned.get(w["key"], {}).items():
+            others[lang] = (tmdb_id, 1.0, "manual")
+        if not others:
+            continue
+        for f in conn.execute("SELECT path, parse_json FROM file WHERE work_key=? AND kind='movie'", (w["key"],)).fetchall():
+            parsed = json.loads(f["parse_json"] or "{}")
+            langs = _file_langs(f["path"], parsed)
+            if own in langs:
+                continue
+            hits = _own_langs(f["path"], parsed, langs) & others.keys()
+            if len(hits) != 1:
+                continue
+            lang = hits.pop()
+            tmdb_id, s, status = others[lang]
+            key = f"{w['key']}|{lang}"
+            conn.execute(
+                "INSERT OR IGNORE INTO work(key,kind,title,year,langs,root,tags,sample_path,status,tmdb_id,score,margin,"
+                "candidates,attempts,last_attempt_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)",
+                (key, "movie", w["title"], w["year"], json.dumps([lang]), w["root"], w["tags"], f["path"], status,
+                 tmdb_id, s, 0.0, w["candidates"], now, now),
+            )
+            conn.execute("UPDATE file SET work_key=? WHERE path=?", (key, f["path"]))
+            moved += 1
+    conn.commit()
+    if moved:
+        log.info("moved %d files to a different film with the same name", moved)
+    return moved
+
+
 def match_works(conn, tmdb: Tmdb, workers: int = 8, limit: int | None = None) -> dict:
     now = int(time.time())
     overrides = load_overrides()
@@ -222,4 +313,5 @@ def match_works(conn, tmdb: Tmdb, workers: int = 8, limit: int | None = None) ->
                 if i:
                     log.info("matched %d/%d", i, len(todo))
     conn.commit()
+    stats["split"] = split_same_name_films(conn, overrides)
     return stats

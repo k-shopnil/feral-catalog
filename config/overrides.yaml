@@ -39,3 +39,13 @@
   tmdb: { kind: movie, id: 299534 }
   title: "Avengers: Endgame Encore"
   year: 2026
+# Two films called Boss came out in 2013. The Bengali one is "Boss: Born to Rule" on TMDB, so its name alone can't tell
+# it from the Hindi one. The key's last part is the file language (see split_same_name_films in match.py).
+- match: "m|boss|2013|bn"
+  tmdb: { kind: movie, id: 578354 }
+# Matched to longer-named films ("13 Assassins", "War Machine"). Every copy was checked against its frames and length on
+# 2026-12-27: all are "13" (2010, English) and "Machine" (2017, Hindi).
+- match: "m|13|2010"
+  tmdb: { kind: movie, id: 44982 }
+- match: "m|machine|2017"
+  tmdb: { kind: movie, id: 449510 }
