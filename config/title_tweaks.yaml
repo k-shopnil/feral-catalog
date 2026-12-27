@@ -13,3 +13,8 @@ m1145110:
 # Harry Potter (HBO series, premiered 2026-12-25), weekly episodes
 t224377:
   spotlight: true
+
+# It's Entertainment (2014): the owner's own TMDB uploads; the older low-resolution backdrop outranks theirs on votes
+m278347:
+  backdrop: "/i0DxrWPPO28RGmgkvmRc37s6Noc.jpg"
+  logo: "/gADMZLjLvXcJrk7u9WDlcq6f47S.png"
