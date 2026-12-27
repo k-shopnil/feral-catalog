@@ -18,3 +18,7 @@ t224377:
 m278347:
   backdrop: "/i0DxrWPPO28RGmgkvmRc37s6Noc.jpg"
   logo: "/gADMZLjLvXcJrk7u9WDlcq6f47S.png"
+
+# Vishakha (2026 series): TMDB's only backdrop is text-free, but was saved as "has text" so cards hid the logo
+t346767:
+  backdrop: "/aGHE2xkMQdHlFNCI8197fmfzJ3I.jpg"
