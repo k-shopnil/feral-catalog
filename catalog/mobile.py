@@ -81,6 +81,7 @@ def _json(obj) -> str:
 def _checks(listener, github_token: str, publish: bool) -> bool:
     import httpx
 
+    from . import tls
     from .crawler import _quote_seg
     from .db import DB_PATH, connect
     from .publish import fetch_remote_manifest, local_catalog_version
@@ -109,11 +110,12 @@ def _checks(listener, github_token: str, publish: bool) -> bool:
         down = "fail" if primary else "skip"
         t0 = time.monotonic()
         try:
-            r = httpx.get(src.base_url, headers=ua, timeout=httpx.Timeout(20.0, connect=10.0))
+            r, cert = tls.get(src.base_url, headers=ua, timeout=httpx.Timeout(20.0, connect=10.0))
+            note = f"; certificate check failed ({cert}), let through" if cert else ""
             entries = len(parse_listing(r.text)) if r.status_code == 200 else 0
             ms = int((time.monotonic() - t0) * 1000)
             if r.status_code == 200 and entries:
-                report(sid, label, "ok", f"{src.base_url} HTTP 200 in {ms} ms, {entries} folders listed")
+                report(sid, label, "ok", f"{src.base_url} HTTP 200 in {ms} ms, {entries} folders listed{note}")
             else:
                 report(sid, label, down, f"{src.base_url} HTTP {r.status_code}, {entries} folders in listing")
                 continue
@@ -129,7 +131,7 @@ def _checks(listener, github_token: str, publish: bool) -> bool:
         flabel = "Indexed folder" if primary else f"Indexed folder ({src.label or src.id})"
         t0 = time.monotonic()
         try:
-            r = httpx.get(url, headers=ua, timeout=httpx.Timeout(60.0, connect=10.0))
+            r, _ = tls.get(url, headers=ua, timeout=httpx.Timeout(60.0, connect=10.0))
             ms = int((time.monotonic() - t0) * 1000)
             if r.status_code == 200:
                 report(fid, flabel, "ok", f"{root.rel} HTTP 200, {len(r.content) // 1024} KB in {ms} ms")

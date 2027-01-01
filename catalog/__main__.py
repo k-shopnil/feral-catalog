@@ -32,7 +32,7 @@ import time
 
 import httpx
 
-from . import __version__, gdrive
+from . import __version__, gdrive, tls
 from .build import build, build_rows
 from .people import build_people
 from .crawler import Crawler
@@ -89,8 +89,9 @@ def cmd_doctor(_conn, _args=None):
     ok = True
     for src in load_sources():
         try:
-            r = httpx.get(src.base_url, headers={"User-Agent": src.user_agent}, timeout=20)
-            print(f"storage server {src.id} ({src.base_url}): HTTP {r.status_code} ({len(r.text)} bytes)")
+            r, cert = tls.get(src.base_url, headers={"User-Agent": src.user_agent}, timeout=20)
+            note = f", SOFT PASS: certificate check failed ({cert})" if cert else ""
+            print(f"storage server {src.id} ({src.base_url}): HTTP {r.status_code} ({len(r.text)} bytes){note}")
             ok &= r.status_code == 200
         except Exception as e:  # noqa: BLE001
             print(f"storage server {src.id} ({src.base_url}): FAILED {e}")
